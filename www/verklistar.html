@@ -84,6 +84,12 @@
       gap: 8px;
     }
 
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     input,
     select,
     button.action-btn,
@@ -223,6 +229,28 @@
 
     .meta {
       margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
     }
 
     .shift-log-item,
@@ -426,8 +454,45 @@
         </div>
 
         <div class="card">
-          <h2>Mínir tímar (vaktir)</h2>
-          <div id="shiftHistory" class="stack"></div>
+          <h2>Vinnutímar &amp; tímasaga</h2>
+          <div class="stack">
+            <div class="three-col">
+              <div class="stat-box">
+                <div class="stat-label">Í dag</div>
+                <div id="hoursTodayVal" class="stat-value">00:00</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Þessi vika</div>
+                <div id="hoursWeekVal" class="stat-value">00:00</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Þessi mánuður</div>
+                <div id="hoursMonthVal" class="stat-value">00:00</div>
+              </div>
+            </div>
+
+            <div class="meta" style="margin-bottom:0;">Veldu dag til að fletta eins langt aftur í tímann og þú vilt:</div>
+            <input id="historyDateInput" type="date" />
+            <div class="three-col">
+              <button id="prevDayBtn" type="button" class="action-btn secondary-btn">← Fyrri dagur</button>
+              <button id="todayBtn" type="button" class="action-btn secondary-btn">Í dag</button>
+              <button id="nextDayBtn" type="button" class="action-btn secondary-btn">Næsti dagur →</button>
+            </div>
+            <div class="two-col">
+              <select id="historyFilterMode">
+                <option value="day">Valinn dagur</option>
+                <option value="week">Vika valins dags</option>
+                <option value="month">Mánuður valins dags</option>
+                <option value="all">Allir tímar (öll saga)</option>
+              </select>
+              <div class="stat-box" style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+                <span id="selectedPeriodLabel" class="stat-label" style="margin-bottom:0;">Valið tímabil</span>
+                <span id="selectedPeriodHours" style="font-weight:800; color:#86efac;">00:00</span>
+              </div>
+            </div>
+
+            <div id="shiftHistory" class="stack"></div>
+          </div>
         </div>
       </div>
 
@@ -493,7 +558,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v10";
+    const STORAGE_KEY = "klukka_verklistar_v11";
 
     const defaultState = {
       session: null,
@@ -530,6 +595,8 @@
     };
 
     let state = loadState();
+    let selectedHistoryDate = toLocalDateInputValue(new Date());
+    let selectedHistoryMode = "day";
 
     function loadState() {
       try {
@@ -548,9 +615,112 @@
       return (email || "").trim().toLowerCase();
     }
 
+    function toLocalDateInputValue(d) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseDateInput(dateStr) {
+      const parts = (dateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const d = parseDateInput(dateStr);
+      d.setDate(d.getDate() + deltaDays);
+      return toLocalDateInputValue(d);
+    }
+
+    function startOfDayMs(d) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+    }
+
+    function endOfDayMs(d) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+    }
+
+    function startOfWeekMs(d) {
+      const dayOffset = (d.getDay() + 6) % 7; // Mánudagur = 0
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() - dayOffset, 0, 0, 0, 0).getTime();
+    }
+
+    function endOfWeekMs(d) {
+      return startOfWeekMs(d) + 7 * 24 * 60 * 60 * 1000 - 1;
+    }
+
+    function startOfMonthMs(d) {
+      return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0).getTime();
+    }
+
+    function endOfMonthMs(d) {
+      return new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+    }
+
+    function overlapMs(startA, endA, startB, endB) {
+      const s = Math.max(startA, startB);
+      const e = Math.min(endA, endB);
+      return Math.max(0, e - s);
+    }
+
+    function getWorkerIntervals(workerEmail) {
+      const target = normalizeEmail(workerEmail);
+      const intervals = [];
+
+      state.shiftLogs.forEach(log => {
+        if (normalizeEmail(log.workerEmail) !== target) return;
+        const s = new Date(log.startedAt).getTime();
+        const e = log.endedAt ? new Date(log.endedAt).getTime() : s + (Number(log.durationMs) || 0);
+        if (!Number.isNaN(s) && !Number.isNaN(e) && e > s) {
+          intervals.push({
+            id: log.id,
+            start: s,
+            end: e,
+            startedAt: log.startedAt,
+            endedAt: log.endedAt || new Date(e).toISOString(),
+            machineName: log.machineName,
+            listTitle: log.listTitle,
+            durationMs: e - s,
+            isActive: false
+          });
+        }
+      });
+
+      if (state.activeShift && state.activeShift.startedAt && normalizeEmail(state.activeShift.workerEmail) === target) {
+        const s = new Date(state.activeShift.startedAt).getTime();
+        const e = Date.now();
+        if (!Number.isNaN(s) && e >= s) {
+          intervals.unshift({
+            id: "active-shift",
+            start: s,
+            end: e,
+            startedAt: state.activeShift.startedAt,
+            endedAt: null,
+            machineName: state.activeShift.machineName,
+            listTitle: state.activeShift.listTitle,
+            durationMs: e - s,
+            isActive: true
+          });
+        }
+      }
+
+      return intervals.sort((a, b) => b.start - a.start);
+    }
+
+    function sumHoursInRange(intervals, rangeStart, rangeEnd) {
+      return intervals.reduce((acc, item) => acc + overlapMs(item.start, item.end, rangeStart, rangeEnd), 0);
+    }
+
     function formatTime(iso) {
       if (!iso) return "";
       return new Date(iso).toLocaleTimeString("is-IS", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatShortDate(isoOrMs) {
+      const d = new Date(isoOrMs);
+      return d.toLocaleDateString("is-IS", { day: "2-digit", month: "2-digit", year: "numeric" });
     }
 
     function formatDurationMs(ms) {
@@ -662,6 +832,78 @@
         clockOutBtn.disabled = true;
         clockOutBtn.style.opacity = "0.5";
       }
+    }
+
+    function renderWorkerHoursColumn() {
+      if (!state.session || state.session.role !== "worker") return;
+
+      const intervals = getWorkerIntervals(state.session.email);
+      const now = new Date();
+
+      const todayMs = sumHoursInRange(intervals, startOfDayMs(now), endOfDayMs(now));
+      const weekMs = sumHoursInRange(intervals, startOfWeekMs(now), endOfWeekMs(now));
+      const monthMs = sumHoursInRange(intervals, startOfMonthMs(now), endOfMonthMs(now));
+
+      document.getElementById("hoursTodayVal").textContent = formatDurationMs(todayMs);
+      document.getElementById("hoursWeekVal").textContent = formatDurationMs(weekMs);
+      document.getElementById("hoursMonthVal").textContent = formatDurationMs(monthMs);
+
+      const dateInput = document.getElementById("historyDateInput");
+      const modeSelect = document.getElementById("historyFilterMode");
+      dateInput.value = selectedHistoryDate;
+      modeSelect.value = selectedHistoryMode;
+
+      const pickedDate = parseDateInput(selectedHistoryDate);
+      let filtered = intervals;
+      let rangeStart = 0;
+      let rangeEnd = Number.MAX_SAFE_INTEGER;
+      let periodLabel = "Allir tímar";
+
+      if (selectedHistoryMode === "day") {
+        rangeStart = startOfDayMs(pickedDate);
+        rangeEnd = endOfDayMs(pickedDate);
+        periodLabel = formatShortDate(pickedDate);
+        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
+      } else if (selectedHistoryMode === "week") {
+        rangeStart = startOfWeekMs(pickedDate);
+        rangeEnd = endOfWeekMs(pickedDate);
+        periodLabel = `Vika ${formatShortDate(rangeStart)}`;
+        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
+      } else if (selectedHistoryMode === "month") {
+        rangeStart = startOfMonthMs(pickedDate);
+        rangeEnd = endOfMonthMs(pickedDate);
+        periodLabel = pickedDate.toLocaleDateString("is-IS", { month: "short", year: "numeric" });
+        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
+      } else {
+        periodLabel = "Öll saga";
+      }
+
+      const periodMs = selectedHistoryMode === "all"
+        ? intervals.reduce((acc, i) => acc + i.durationMs, 0)
+        : sumHoursInRange(intervals, rangeStart, rangeEnd);
+
+      document.getElementById("selectedPeriodLabel").textContent = periodLabel;
+      document.getElementById("selectedPeriodHours").textContent = formatDurationMs(periodMs);
+
+      const shiftHistoryEl = document.getElementById("shiftHistory");
+      shiftHistoryEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        shiftHistoryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar vaktir skráðar á þessu tímabili.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "shift-log-item";
+        div.innerHTML = `
+          <strong>${item.machineName}</strong> • ${formatDurationMs(item.durationMs)}
+          <div class="meta" style="margin-bottom:0;">
+            ${formatShortDate(item.start)} • ${item.listTitle} • ${formatTime(item.startedAt)} – ${item.isActive ? "Í gangi" : formatTime(item.endedAt)}
+          </div>
+        `;
+        shiftHistoryEl.appendChild(div);
+      });
     }
 
     async function geocodeAddress(queryText) {
@@ -798,15 +1040,15 @@
         const hoursSummaryEl = document.getElementById("managerHoursSummary");
         hoursSummaryEl.innerHTML = "";
         myWorkers.forEach(w => {
-          const wLogs = state.shiftLogs.filter(log => normalizeEmail(log.workerEmail) === normalizeEmail(w.email));
-          const totalMs = wLogs.reduce((sum, item) => sum + (Number(item.durationMs) || 0), 0);
-          const activeForWorker = state.activeShift && normalizeEmail(state.activeShift.workerEmail) === normalizeEmail(w.email);
+          const intervals = getWorkerIntervals(w.email);
+          const totalMs = intervals.reduce((sum, item) => sum + item.durationMs, 0);
+          const activeForWorker = intervals.some(i => i.isActive);
           const card = document.createElement("div");
           card.className = "shift-log-item";
           card.innerHTML = `
             <strong>${w.name}</strong> (${w.email}) • Samtals: <strong>${formatDurationMs(totalMs)}</strong>
             <div class="meta" style="margin-bottom:0;">
-              ${wLogs.length} lokaðar vaktir${activeForWorker ? " • Á vakt núna" : ""}
+              ${intervals.length} vaktfærslur${activeForWorker ? " • Á vakt núna" : ""}
             </div>
           `;
           hoursSummaryEl.appendChild(card);
@@ -863,27 +1105,7 @@
       quickSpotMachine.value = state.activeMachineId;
 
       updateShiftDisplay();
-
-      const myShiftLogs = state.shiftLogs.filter(
-        log => normalizeEmail(log.workerEmail) === normalizeEmail(state.session.email)
-      );
-      const shiftHistoryEl = document.getElementById("shiftHistory");
-      shiftHistoryEl.innerHTML = "";
-      if (myShiftLogs.length === 0) {
-        shiftHistoryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar lokaðar vaktir skráðar enn.</div>`;
-      } else {
-        myShiftLogs.slice(0, 6).forEach(log => {
-          const item = document.createElement("div");
-          item.className = "shift-log-item";
-          item.innerHTML = `
-            <strong>${log.machineName}</strong> • ${log.durationText}
-            <div class="meta" style="margin-bottom:0;">
-              ${log.listTitle} • ${formatTime(log.startedAt)} – ${formatTime(log.endedAt)}
-            </div>
-          `;
-          shiftHistoryEl.appendChild(item);
-        });
-      }
+      renderWorkerHoursColumn();
 
       const currentList = accessibleLists.find(l => l.id === state.activeListId);
       const nextSpotBox = document.getElementById("nextSpotBox");
@@ -971,6 +1193,33 @@
         checklistItems.appendChild(div);
       });
     }
+
+    document.getElementById("historyDateInput").addEventListener("change", e => {
+      if (e.target.value) {
+        selectedHistoryDate = e.target.value;
+        renderWorkerHoursColumn();
+      }
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      selectedHistoryDate = shiftDateStr(selectedHistoryDate, -1);
+      renderWorkerHoursColumn();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      selectedHistoryDate = toLocalDateInputValue(new Date());
+      renderWorkerHoursColumn();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      selectedHistoryDate = shiftDateStr(selectedHistoryDate, 1);
+      renderWorkerHoursColumn();
+    });
+
+    document.getElementById("historyFilterMode").addEventListener("change", e => {
+      selectedHistoryMode = e.target.value;
+      renderWorkerHoursColumn();
+    });
 
     document.getElementById("loginBtn").addEventListener("click", () => {
       const email = normalizeEmail(document.getElementById("loginEmail").value);
@@ -1085,6 +1334,7 @@
     setInterval(() => {
       if (state.activeShift && state.session?.role === "worker") {
         updateShiftDisplay();
+        renderWorkerHoursColumn();
       }
     }, 15000);
 
