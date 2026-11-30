@@ -2,91 +2,305 @@
 <html lang="is">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Klukka — Verklistar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Klukka — Verklistar &amp; Tékklisti</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f6f8; color: #111827; }
-    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    h1, h2 { margin: 0 0 10px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    input, select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { background: #0f172a; color: #fff; border: none; cursor: pointer; }
-    button.secondary { background: #e2e8f0; color: #0f172a; }
-    .task { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; }
-    .task.next { border-color: #0284c7; background: #f0f9ff; }
-    .task.done { opacity: 0.65; background: #f8fafc; }
-    .meta { font-size: 12px; color: #475569; margin-top: 4px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #e0f2fe; color: #0369a1; }
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --next-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      margin: 0;
+      padding:
+        calc(14px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #06131e;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input,
+    select,
+    button.action-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    input,
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    button.action-btn {
+      background: var(--accent);
+      color: #06131e;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.check-btn {
+      background: var(--success);
+      color: #052e16;
+      min-height: 54px;
+      font-size: 17px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .next-box {
+      background: var(--next-bg);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .next-tag {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .next-place {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .check-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .check-item.done {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+      opacity: 0.85;
+    }
+
+    .check-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .done-time {
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <h1>Klukka — Verklistar &amp; Vakt</h1>
+  <div class="app">
+    <div class="top-bar">
+      <h1>Klukka</h1>
+      <div class="mode-switch">
+        <button id="tabChecklist" type="button" class="mode-btn active">Tékklisti</button>
+        <button id="tabManager" type="button" class="mode-btn">Verkstjóri</button>
+      </div>
+    </div>
 
-  <div class="card">
-    <h2>Hlutverk &amp; Hópur</h2>
-    <div class="row">
-      <select id="roleSelect">
-        <option value="verkstjori">Verkstjóri</option>
-        <option value="verktaki">Verktaki</option>
-      </select>
-      <select id="activeWorkerSelect"></select>
-      <span id="groupSummary" class="badge"></span>
-    </div>
-    <div class="row">
-      <input id="newWorkerName" placeholder="Nafn verktaka (t.d. Lúkas)" />
-      <select id="newWorkerRole">
-        <option value="Mokstur">Mokstur</option>
-        <option value="Söltun">Söltun</option>
-        <option value="Mokstur &amp; Söltun">Mokstur &amp; Söltun</option>
-      </select>
-      <button id="addWorkerBtn" type="button">Bæta í hóp</button>
-    </div>
-  </div>
+    <div id="checklistView">
+      <div class="card">
+        <div class="stack">
+          <select id="activeListSelect"></select>
+          <div class="progress-row">
+            <span id="listMetaText"></span>
+            <span id="progressCount"></span>
+          </div>
+          <div id="nextSpotBox"></div>
+        </div>
+      </div>
 
-  <div class="card">
-    <h2>Vélafloti (verkstjóri skráir)</h2>
-    <div class="row">
-      <input id="newMachineName" placeholder="Vél (t.d. Traktor 1, Saltari 2)" />
-      <button id="addMachineBtn" type="button">Bæta við vél</button>
-    </div>
-    <div id="machineList" class="row"></div>
-  </div>
+      <div class="card">
+        <h2>Staðsetningar á vakt</h2>
+        <div id="checklistItems"></div>
+      </div>
 
-  <div class="card">
-    <h2>Verklistar</h2>
-    <div class="row">
-      <input id="listTitle" placeholder="Heiti lista (t.d. Næturvakt miðbær)" />
-      <select id="listAssigneeSelect"></select>
-      <button id="createListBtn" type="button">Stofna lista</button>
+      <div class="card">
+        <details>
+          <summary style="cursor:pointer; font-weight:700;">+ Bæta við stað á tékklista</summary>
+          <div class="stack" style="margin-top:12px;">
+            <input id="quickSpotTitle" placeholder="Staður (t.d. Hafnarstræti 12)" />
+            <input id="quickSpotAddress" placeholder="Heimilisfang (valfrjálst)" />
+            <select id="quickSpotMachine"></select>
+            <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við stað</button>
+          </div>
+        </details>
+      </div>
     </div>
-    <div class="row">
-      <select id="activeListSelect"></select>
-      <span id="listCreatorInfo" class="meta"></span>
-    </div>
-  </div>
 
-  <div class="card">
-    <h2>Bæta við staðsetningu / verki á lista</h2>
-    <div class="row">
-      <input id="taskTitle" placeholder="Staður eða verk (t.d. Hafnarstræti 12)" />
-      <input id="taskAddress" placeholder="Heimilisfang / svæði (valfrjálst)" />
-      <select id="taskMachineSelect"></select>
-      <button id="addTaskBtn" type="button">Bæta við verki</button>
-    </div>
-  </div>
+    <div id="managerView" class="hidden">
+      <div class="card">
+        <h2>Hópur &amp; Verkefni</h2>
+        <div class="stack">
+          <div id="groupChips" class="chips"></div>
+          <input id="newWorkerName" placeholder="Nafn verktaka (t.d. Lúkas)" />
+          <select id="newWorkerRole">
+            <option value="Mokstur">Mokstur</option>
+            <option value="Söltun">Söltun</option>
+            <option value="Mokstur &amp; Söltun">Mokstur &amp; Söltun</option>
+          </select>
+          <button id="addWorkerBtn" type="button" class="action-btn">Bæta í hóp</button>
+        </div>
+      </div>
 
-  <div class="card">
-    <h2>Næsta verk &amp; Verklisti</h2>
-    <div id="nextTaskBox" class="row"></div>
-    <div id="taskList"></div>
+      <div class="card">
+        <h2>Vélafloti</h2>
+        <div class="stack">
+          <input id="newMachineName" placeholder="Vél (t.d. Traktor 1, Saltari 2)" />
+          <button id="addMachineBtn" type="button" class="action-btn">Bæta við vél</button>
+          <div id="machineChips" class="chips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nýr verklisti fyrir verktaka</h2>
+        <div class="stack">
+          <input id="listTitle" placeholder="Heiti lista (t.d. 10 staðir — Lúkas)" />
+          <select id="listAssigneeSelect"></select>
+          <button id="createListBtn" type="button" class="action-btn">Stofna verklista</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v1";
+    const STORAGE_KEY = "klukka_verklistar_v2";
 
     const defaultState = {
-      role: "verkstjori",
-      activeWorkerId: "w-lukas",
+      view: "checklist",
       activeListId: "list-1",
       workers: [
         { id: "w-lukas", name: "Lúkas", duty: "Mokstur" },
@@ -101,10 +315,10 @@
           id: "list-1",
           title: "Snjómokstur — Lúkas",
           assigneeId: "w-lukas",
-          createdByRole: "verkstjori",
           tasks: [
             { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", machineId: "m-1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", machineId: "m-1", done: false, completedAt: null }
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", machineId: "m-1", done: false, completedAt: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", machineId: "m-1", done: false, completedAt: null }
           ]
         }
       ]
@@ -127,101 +341,128 @@
 
     function formatTime(iso) {
       if (!iso) return "";
-      return new Date(iso).toLocaleTimeString("is-IS", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return new Date(iso).toLocaleTimeString("is-IS", { hour: "2-digit", minute: "2-digit" });
     }
 
     function getMachineName(id) {
       return state.machines.find(m => m.id === id)?.name || "Óskráð vél";
     }
 
-    function getWorkerName(id) {
-      return state.workers.find(w => w.id === id)?.name || "Óúthlutað";
+    function getWorker(id) {
+      return state.workers.find(w => w.id === id);
     }
 
     function orderedTasks(tasks) {
-      const pending = tasks.filter(t => !t.done);
-      const done = tasks.filter(t => t.done);
-      return [...pending, ...done];
+      return [...tasks.filter(t => !t.done), ...tasks.filter(t => t.done)];
     }
 
     function render() {
       saveState();
-      document.getElementById("roleSelect").value = state.role;
 
-      const activeWorkerSelect = document.getElementById("activeWorkerSelect");
-      const listAssigneeSelect = document.getElementById("listAssigneeSelect");
-      activeWorkerSelect.innerHTML = "";
-      listAssigneeSelect.innerHTML = "";
-
-      state.workers.forEach(w => {
-        activeWorkerSelect.add(new Option(`${w.name} (${w.duty})`, w.id));
-        listAssigneeSelect.add(new Option(`${w.name} (${w.duty})`, w.id));
-      });
-      activeWorkerSelect.value = state.activeWorkerId;
-
-      document.getElementById("groupSummary").textContent =
-        `Hópur: ${state.workers.map(w => `${w.name} – ${w.duty}`).join(" • ")}`;
-
-      const machineSelect = document.getElementById("taskMachineSelect");
-      const machineList = document.getElementById("machineList");
-      machineSelect.innerHTML = "";
-      machineList.innerHTML = "";
-      state.machines.forEach(m => {
-        machineSelect.add(new Option(m.name, m.id));
-        const tag = document.createElement("span");
-        tag.className = "badge";
-        tag.textContent = m.name;
-        machineList.appendChild(tag);
-      });
+      const isChecklist = state.view === "checklist";
+      document.getElementById("tabChecklist").classList.toggle("active", isChecklist);
+      document.getElementById("tabManager").classList.toggle("active", !isChecklist);
+      document.getElementById("checklistView").classList.toggle("hidden", !isChecklist);
+      document.getElementById("managerView").classList.toggle("hidden", isChecklist);
 
       const activeListSelect = document.getElementById("activeListSelect");
+      const listAssigneeSelect = document.getElementById("listAssigneeSelect");
+      const quickSpotMachine = document.getElementById("quickSpotMachine");
+
       activeListSelect.innerHTML = "";
+      listAssigneeSelect.innerHTML = "";
+      quickSpotMachine.innerHTML = "";
+
       state.lists.forEach(l => {
-        activeListSelect.add(new Option(`${l.title} → ${getWorkerName(l.assigneeId)}`, l.id));
+        const w = getWorker(l.assigneeId);
+        activeListSelect.add(new Option(`${l.title}${w ? ` (${w.name})` : ""}`, l.id));
       });
       if (!state.lists.some(l => l.id === state.activeListId) && state.lists[0]) {
         state.activeListId = state.lists[0].id;
       }
       activeListSelect.value = state.activeListId;
 
-      const currentList = state.lists.find(l => l.id === state.activeListId);
-      document.getElementById("listCreatorInfo").textContent = currentList
-        ? `Stofnað af: ${currentList.createdByRole === "verkstjori" ? "Verkstjóra" : "Verktaka"}`
-        : "";
+      state.workers.forEach(w => {
+        listAssigneeSelect.add(new Option(`${w.name} — ${w.duty}`, w.id));
+      });
 
-      const nextTaskBox = document.getElementById("nextTaskBox");
-      const taskListEl = document.getElementById("taskList");
-      nextTaskBox.innerHTML = "";
-      taskListEl.innerHTML = "";
+      state.machines.forEach(m => {
+        quickSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
+      });
+
+      const groupChips = document.getElementById("groupChips");
+      groupChips.innerHTML = "";
+      state.workers.forEach(w => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = `${w.name} • ${w.duty}`;
+        groupChips.appendChild(span);
+      });
+
+      const machineChips = document.getElementById("machineChips");
+      machineChips.innerHTML = "";
+      state.machines.forEach(m => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = m.name;
+        machineChips.appendChild(span);
+      });
+
+      const currentList = state.lists.find(l => l.id === state.activeListId);
+      const nextSpotBox = document.getElementById("nextSpotBox");
+      const checklistItems = document.getElementById("checklistItems");
+      nextSpotBox.innerHTML = "";
+      checklistItems.innerHTML = "";
 
       if (!currentList) return;
 
+      const worker = getWorker(currentList.assigneeId);
+      document.getElementById("listMetaText").textContent =
+        worker ? `${worker.name} • ${worker.duty}` : "Vaktlisti";
+
+      const doneCount = currentList.tasks.filter(t => t.done).length;
+      document.getElementById("progressCount").textContent =
+        `${doneCount} / ${currentList.tasks.length} kláraðir`;
+
       const sorted = orderedTasks(currentList.tasks);
       const nextTask = sorted.find(t => !t.done);
+
       if (nextTask) {
-        nextTaskBox.innerHTML = `<div class="badge">Næsta verk: ${nextTask.title} (${getMachineName(nextTask.machineId)})</div>`;
+        nextSpotBox.innerHTML = `
+          <div class="next-box">
+            <div class="next-tag">Næsti staður á tékklista</div>
+            <div class="next-place">${nextTask.title}</div>
+            <div class="meta">
+              ${nextTask.address ? `${nextTask.address} • ` : ""}Vél: ${getMachineName(nextTask.machineId)}
+            </div>
+            <button type="button" class="action-btn check-btn" onclick="toggleTask('${nextTask.id}')">
+              Tékka út stað
+            </button>
+          </div>
+        `;
       } else {
-        nextTaskBox.innerHTML = `<div class="badge">Öll verk á þessum lista eru kláruð</div>`;
+        nextSpotBox.innerHTML = `
+          <div class="next-box">
+            <div class="next-tag">Lokið</div>
+            <div class="next-place">Allir staðir á lista eru kláraðir</div>
+          </div>
+        `;
       }
 
-      sorted.forEach((task, idx) => {
-        const isNext = !task.done && nextTask && task.id === nextTask.id;
+      sorted.forEach((task, index) => {
         const div = document.createElement("div");
-        div.className = `task ${isNext ? "next" : ""} ${task.done ? "done" : ""}`;
+        div.className = `check-item ${task.done ? "done" : ""}`;
         div.innerHTML = `
-          <div>
-            <strong>#${idx + 1} ${task.title}</strong>
-            <div class="meta">
-              ${task.address ? `Staðsetning: ${task.address} • ` : ""}
-              Vél: ${getMachineName(task.machineId)}
-              ${task.done ? ` • Klárað kl. ${formatTime(task.completedAt)}` : ""}
-            </div>
+          <div class="check-title">${task.done ? "✓ " : ""}${index + 1}. ${task.title}</div>
+          <div class="meta">
+            ${task.address ? `${task.address} • ` : ""}Vél: ${getMachineName(task.machineId)}
+            ${task.done ? `<span class="done-time"> • Úttékkað ${formatTime(task.completedAt)}</span>` : ""}
           </div>
-          <button type="button" class="${task.done ? "secondary" : ""}" onclick="toggleTask('${task.id}')">
+          <button type="button" class="action-btn ${task.done ? "secondary-btn" : "check-btn"}" onclick="toggleTask('${task.id}')">
             ${task.done ? "Opna aftur" : "Tékka út"}
           </button>
         `;
-        taskListEl.appendChild(div);
+        checklistItems.appendChild(div);
       });
     }
 
@@ -235,13 +476,13 @@
       render();
     };
 
-    document.getElementById("roleSelect").addEventListener("change", e => {
-      state.role = e.target.value;
+    document.getElementById("tabChecklist").addEventListener("click", () => {
+      state.view = "checklist";
       render();
     });
 
-    document.getElementById("activeWorkerSelect").addEventListener("change", e => {
-      state.activeWorkerId = e.target.value;
+    document.getElementById("tabManager").addEventListener("click", () => {
+      state.view = "manager";
       render();
     });
 
@@ -250,13 +491,30 @@
       render();
     });
 
+    document.getElementById("quickAddSpotBtn").addEventListener("click", () => {
+      const title = document.getElementById("quickSpotTitle").value.trim();
+      const address = document.getElementById("quickSpotAddress").value.trim();
+      const machineId = document.getElementById("quickSpotMachine").value;
+      const currentList = state.lists.find(l => l.id === state.activeListId);
+      if (!title || !currentList) return;
+      currentList.tasks.push({
+        id: "t-" + Date.now(),
+        title,
+        address,
+        machineId,
+        done: false,
+        completedAt: null
+      });
+      document.getElementById("quickSpotTitle").value = "";
+      document.getElementById("quickSpotAddress").value = "";
+      render();
+    });
+
     document.getElementById("addWorkerBtn").addEventListener("click", () => {
       const name = document.getElementById("newWorkerName").value.trim();
       const duty = document.getElementById("newWorkerRole").value;
       if (!name) return;
-      const id = "w-" + Date.now();
-      state.workers.push({ id, name, duty });
-      state.activeWorkerId = id;
+      state.workers.push({ id: "w-" + Date.now(), name, duty });
       document.getElementById("newWorkerName").value = "";
       render();
     });
@@ -278,30 +536,11 @@
         id,
         title,
         assigneeId,
-        createdByRole: state.role,
         tasks: []
       });
       state.activeListId = id;
+      state.view = "checklist";
       document.getElementById("listTitle").value = "";
-      render();
-    });
-
-    document.getElementById("addTaskBtn").addEventListener("click", () => {
-      const title = document.getElementById("taskTitle").value.trim();
-      const address = document.getElementById("taskAddress").value.trim();
-      const machineId = document.getElementById("taskMachineSelect").value;
-      const currentList = state.lists.find(l => l.id === state.activeListId);
-      if (!title || !currentList) return;
-      currentList.tasks.push({
-        id: "t-" + Date.now(),
-        title,
-        address,
-        machineId,
-        done: false,
-        completedAt: null
-      });
-      document.getElementById("taskTitle").value = "";
-      document.getElementById("taskAddress").value = "";
       render();
     });
 
