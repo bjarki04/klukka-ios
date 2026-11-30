@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Klukka — Tímaskráning &amp; Vélaval</title>
+  <title>Klukka — Fyrirtæki &amp; Verklistar</title>
   <style>
     :root {
       --bg: #090d16;
@@ -19,7 +19,6 @@
       --urgent: #ef4444;
       --urgent-bg: rgba(239, 68, 68, 0.16);
       --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.15);
     }
 
     * {
@@ -63,32 +62,6 @@
       margin: 0 0 10px;
       font-size: 16px;
       font-weight: 700;
-    }
-
-    .mode-switch {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .mode-btn {
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--accent);
-      color: #06131e;
     }
 
     .card {
@@ -193,6 +166,25 @@
       font-weight: 800;
     }
 
+    .session-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .session-bar button.action-btn {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
     .shift-banner {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -223,12 +215,18 @@
       margin-bottom: 4px;
     }
 
-    .shift-sub {
+    .shift-sub,
+    .meta {
       font-size: 13px;
-      color: #cbd5e1;
+      color: var(--muted);
     }
 
-    .shift-log-item {
+    .meta {
+      margin-bottom: 10px;
+    }
+
+    .shift-log-item,
+    .worker-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -264,12 +262,6 @@
       font-size: 21px;
       font-weight: 700;
       margin-bottom: 6px;
-    }
-
-    .meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
     }
 
     .check-item {
@@ -346,143 +338,177 @@
   <div class="app">
     <div class="top-bar">
       <h1>Klukka</h1>
-      <div class="mode-switch">
-        <button id="tabChecklist" type="button" class="mode-btn active">Tékklisti</button>
-        <button id="tabManager" type="button" class="mode-btn">Verkstjóri</button>
+      <span id="roleBadge" class="chip">Innskráning</span>
+    </div>
+
+    <div id="loginView" class="card">
+      <h2>Skrá inn með netfangi</h2>
+      <div class="stack">
+        <input id="loginEmail" type="email" placeholder="Netfang (t.d. verkstjori@gmail.com eða verktaki@gmail.com)" />
+        <button id="loginBtn" type="button" class="action-btn">Halda áfram</button>
+        <div id="loginStatus" class="status-note"></div>
+        <div class="meta" style="margin-bottom:0;">
+          Prófnetföng: <strong>verkstjori@gmail.com</strong> og <strong>verktaki@gmail.com</strong>.
+        </div>
       </div>
     </div>
 
-    <div id="checklistView">
-      <div class="card">
-        <div class="stack">
-          <select id="activeListSelect"></select>
-          <select id="activeMachineSelect"></select>
-          <div class="progress-row">
-            <span id="listMetaText"></span>
-            <span id="progressCount"></span>
+    <div id="appShell" class="hidden">
+      <div class="card" style="padding:10px 14px;">
+        <div class="session-bar">
+          <div>
+            <div id="sessionUserText" style="font-weight:700;"></div>
+            <div id="sessionSubText" class="shift-sub"></div>
           </div>
-
-          <div id="shiftBanner" class="shift-banner">
-            <div id="shiftStatusLabel" class="shift-status">Ekki á vakt</div>
-            <div id="shiftTimerText" class="shift-timer">00:00</div>
-            <div id="shiftDetailText" class="shift-sub">Veldu vél og stimplaðu inn til að hefja tímaskráningu.</div>
-          </div>
-
-          <div class="two-col">
-            <button id="clockInBtn" type="button" class="action-btn clock-in-btn">Stimpla inn</button>
-            <button id="clockOutBtn" type="button" class="action-btn clock-out-btn">Stimpla út</button>
-          </div>
-
-          <select id="mapProviderSelect">
-            <option value="apple">Kort: Apple Maps</option>
-            <option value="google">Kort: Google Maps</option>
-          </select>
-          <div class="two-col">
-            <button id="gpsCurrentBtn" type="button" class="action-btn secondary-btn">Sækja GPS</button>
-            <button id="sortByProximityBtn" type="button" class="action-btn secondary-btn">Raða eftir nálægð</button>
-          </div>
-          <div id="gpsStatus" class="status-note"></div>
-          <div id="nextSpotBox"></div>
+          <button id="logoutBtn" type="button" class="action-btn secondary-btn">Skrá út</button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Staðsetningar á vakt</h2>
-        <div id="checklistItems"></div>
+      <div id="workerView" class="hidden">
+        <div class="card">
+          <div class="stack">
+            <select id="activeListSelect"></select>
+            <select id="activeMachineSelect"></select>
+            <div class="progress-row">
+              <span id="listMetaText"></span>
+              <span id="progressCount"></span>
+            </div>
+
+            <div id="shiftBanner" class="shift-banner">
+              <div id="shiftStatusLabel" class="shift-status">Ekki á vakt</div>
+              <div id="shiftTimerText" class="shift-timer">00:00</div>
+              <div id="shiftDetailText" class="shift-sub">Veldu vél og stimplaðu inn til að hefja tímaskráningu.</div>
+            </div>
+
+            <div class="two-col">
+              <button id="clockInBtn" type="button" class="action-btn clock-in-btn">Stimpla inn</button>
+              <button id="clockOutBtn" type="button" class="action-btn clock-out-btn">Stimpla út</button>
+            </div>
+
+            <select id="mapProviderSelect">
+              <option value="apple">Kort: Apple Maps</option>
+              <option value="google">Kort: Google Maps</option>
+            </select>
+            <div class="two-col">
+              <button id="gpsCurrentBtn" type="button" class="action-btn secondary-btn">Sækja GPS</button>
+              <button id="sortByProximityBtn" type="button" class="action-btn secondary-btn">Raða eftir nálægð</button>
+            </div>
+            <div id="gpsStatus" class="status-note"></div>
+            <div id="nextSpotBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Staðsetningar á vakt</h2>
+          <div id="checklistItems"></div>
+        </div>
+
+        <div class="card">
+          <details>
+            <summary style="cursor:pointer; font-weight:700;">+ Bæta við staðsetningu á tékklista</summary>
+            <div class="stack" style="margin-top:12px;">
+              <input id="quickSpotTitle" placeholder="Heiti staðar (t.d. Skólaplan)" />
+              <input id="quickSpotAddress" placeholder="Heimilisfang (t.d. Hafnarstræti 12, Akureyri)" />
+              <button id="geocodeAddressBtn" type="button" class="action-btn secondary-btn">Finna hnit út frá heimilisfangi</button>
+              <label class="check-row">
+                <input id="quickSpotPriority" type="checkbox" />
+                <span>Forgangur (fer fremst)</span>
+              </label>
+              <div class="two-col">
+                <input id="quickSpotLat" placeholder="Breiddargráða (lat)" inputmode="decimal" />
+                <input id="quickSpotLng" placeholder="Lengdargráða (lng)" inputmode="decimal" />
+              </div>
+              <button id="fillSpotGpsBtn" type="button" class="action-btn secondary-btn">Fylla hnit úr GPS</button>
+              <select id="quickSpotMachine"></select>
+              <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við staðsetningu</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Mínir tímar (vaktir)</h2>
+          <div id="shiftHistory" class="stack"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <details>
-          <summary style="cursor:pointer; font-weight:700;">+ Bæta við staðsetningu á tékklista</summary>
-          <div class="stack" style="margin-top:12px;">
-            <input id="quickSpotTitle" placeholder="Heiti staðar (t.d. Skólaplan)" />
-            <input id="quickSpotAddress" placeholder="Heimilisfang (t.d. Hafnarstræti 12, Akureyri)" />
-            <button id="geocodeAddressBtn" type="button" class="action-btn secondary-btn">Finna hnit út frá heimilisfangi</button>
+      <div id="managerView" class="hidden">
+        <div class="card">
+          <h2>Fyrirtæki &amp; Boð til verktaka</h2>
+          <div class="stack">
+            <input id="companyNameInput" placeholder="Heiti fyrirtækis (t.d. Norðurþjónusta ehf.)" />
+            <button id="saveCompanyBtn" type="button" class="action-btn secondary-btn">Vista nafn fyrirtækis</button>
+            <input id="newWorkerName" placeholder="Nafn verktaka" />
+            <input id="newWorkerEmail" type="email" placeholder="Netfang verktaka (t.d. verktaki@gmail.com)" />
+            <select id="newWorkerRole">
+              <option value="Mokstur">Mokstur</option>
+              <option value="Söltun">Söltun</option>
+              <option value="Mokstur &amp; Söltun">Mokstur &amp; Söltun</option>
+            </select>
+            <button id="addWorkerBtn" type="button" class="action-btn">Bjóða verktaka í fyrirtækið</button>
+            <div id="inviteStatus" class="status-note"></div>
+            <div id="groupList" class="stack"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Vélafloti</h2>
+          <div class="stack">
+            <input id="newMachineName" placeholder="Vél (t.d. Traktor 1, Saltari 2)" />
+            <button id="addMachineBtn" type="button" class="action-btn">Bæta við vél</button>
+            <div id="machineChips" class="chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Verklisti fyrir verktaka</h2>
+          <div class="stack">
+            <input id="listTitle" placeholder="Heiti lista (t.d. Snjómokstur — Miðbær)" />
+            <select id="listAssigneeSelect"></select>
+            <button id="createListBtn" type="button" class="action-btn">Stofna verklista</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Setja inn verkefni fyrir verktaka</h2>
+          <div class="stack">
+            <select id="managerTargetListSelect"></select>
+            <input id="managerSpotTitle" placeholder="Staður / verkefni (t.d. Heilsugæsluplan)" />
+            <input id="managerSpotAddress" placeholder="Heimilisfang / götuheiti" />
             <label class="check-row">
-              <input id="quickSpotPriority" type="checkbox" />
+              <input id="managerSpotPriority" type="checkbox" />
               <span>Forgangur (fer fremst)</span>
             </label>
-            <div class="two-col">
-              <input id="quickSpotLat" placeholder="Breiddargráða (lat)" inputmode="decimal" />
-              <input id="quickSpotLng" placeholder="Lengdargráða (lng)" inputmode="decimal" />
-            </div>
-            <button id="fillSpotGpsBtn" type="button" class="action-btn secondary-btn">Fylla hnit úr GPS</button>
-            <select id="quickSpotMachine"></select>
-            <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við staðsetningu</button>
+            <select id="managerSpotMachine"></select>
+            <button id="managerAddSpotBtn" type="button" class="action-btn">Setja inn verkefni</button>
           </div>
-        </details>
-      </div>
-
-      <div class="card">
-        <h2>Tímaskráningar (vaktir)</h2>
-        <div id="shiftHistory" class="stack"></div>
-      </div>
-    </div>
-
-    <div id="managerView" class="hidden">
-      <div class="card">
-        <h2>Hópur &amp; Verkefni</h2>
-        <div class="stack">
-          <div id="groupChips" class="chips"></div>
-          <input id="newWorkerName" placeholder="Nafn verktaka (t.d. Lúkas)" />
-          <select id="newWorkerRole">
-            <option value="Mokstur">Mokstur</option>
-            <option value="Söltun">Söltun</option>
-            <option value="Mokstur &amp; Söltun">Mokstur &amp; Söltun</option>
-          </select>
-          <button id="addWorkerBtn" type="button" class="action-btn">Bæta í hóp</button>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>Vélafloti</h2>
-        <div class="stack">
-          <input id="newMachineName" placeholder="Vél (t.d. Traktor 1, Saltari 2)" />
-          <button id="addMachineBtn" type="button" class="action-btn">Bæta við vél</button>
-          <div id="machineChips" class="chips"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Nýr verklisti fyrir verktaka</h2>
-        <div class="stack">
-          <input id="listTitle" placeholder="Heiti lista (t.d. Snjómokstur — Lúkas)" />
-          <select id="listAssigneeSelect"></select>
-          <button id="createListBtn" type="button" class="action-btn">Stofna verklista</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Setja inn verkefni (verkstjóri)</h2>
-        <div class="stack">
-          <select id="managerTargetListSelect"></select>
-          <input id="managerSpotTitle" placeholder="Staður / verkefni (t.d. Heilsugæsluplan)" />
-          <input id="managerSpotAddress" placeholder="Heimilisfang / götuheiti" />
-          <label class="check-row">
-            <input id="managerSpotPriority" type="checkbox" />
-            <span>Forgangur (fer fremst)</span>
-          </label>
-          <select id="managerSpotMachine"></select>
-          <button id="managerAddSpotBtn" type="button" class="action-btn">Setja inn verkefni</button>
+        <div class="card">
+          <h2>Tímar verktaka &amp; staða verklista</h2>
+          <div id="managerHoursSummary" class="stack"></div>
+          <div id="managerOverview" class="stack" style="margin-top:10px;"></div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v8";
+    const STORAGE_KEY = "klukka_verklistar_v10";
 
     const defaultState = {
-      view: "checklist",
+      session: null,
+      companyName: "Klukka Fyrirtæki",
       mapProvider: "apple",
       activeListId: "list-1",
       activeMachineId: "m-1",
       currentCoords: null,
       activeShift: null,
       shiftLogs: [],
+      managers: [
+        { id: "mgr-1", name: "Verkstjóri", email: "verkstjori@gmail.com", companyName: "Klukka Fyrirtæki" }
+      ],
       workers: [
-        { id: "w-lukas", name: "Lúkas", duty: "Mokstur" },
-        { id: "w-jon", name: "Jón", duty: "Söltun" }
+        { id: "w-1", name: "Verktaki", email: "verktaki@gmail.com", duty: "Mokstur", managerEmail: "verkstjori@gmail.com", inviteStatus: "Samþykkt í fyrirtæki" }
       ],
       machines: [
         { id: "m-1", name: "Traktor 1" },
@@ -491,12 +517,13 @@
       lists: [
         {
           id: "list-1",
-          title: "Snjómokstur — Lúkas",
-          assigneeId: "w-lukas",
+          title: "Snjómokstur — Vaktlisti",
+          assigneeId: "w-1",
+          managerEmail: "verkstjori@gmail.com",
           tasks: [
-            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4, Akureyri", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20, Akureyri", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null },
-            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2, Akureyri", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null }
+            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4, Akureyri", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null, completedMachineName: null },
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20, Akureyri", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null, completedMachineName: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2, Akureyri", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null, completedMachineName: null }
           ]
         }
       ]
@@ -517,6 +544,10 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function normalizeEmail(email) {
+      return (email || "").trim().toLowerCase();
+    }
+
     function formatTime(iso) {
       if (!iso) return "";
       return new Date(iso).toLocaleTimeString("is-IS", { hour: "2-digit", minute: "2-digit" });
@@ -535,6 +566,16 @@
 
     function getWorker(id) {
       return state.workers.find(w => w.id === id);
+    }
+
+    function getWorkerByEmail(email) {
+      const clean = normalizeEmail(email);
+      return state.workers.find(w => normalizeEmail(w.email) === clean);
+    }
+
+    function getManagerByEmail(email) {
+      const clean = normalizeEmail(email);
+      return state.managers.find(m => normalizeEmail(m.email) === clean);
     }
 
     function isPriority(task) {
@@ -577,6 +618,18 @@
 
     function setStatus(msg) {
       document.getElementById("gpsStatus").textContent = msg;
+    }
+
+    function getAccessibleLists() {
+      if (!state.session) return [];
+      if (state.session.role === "manager") {
+        const mgrEmail = normalizeEmail(state.session.email);
+        const owned = state.lists.filter(l => normalizeEmail(l.managerEmail) === mgrEmail);
+        return owned.length > 0 ? owned : state.lists;
+      }
+      const worker = getWorkerByEmail(state.session.email);
+      if (!worker) return [];
+      return state.lists.filter(l => l.assigneeId === worker.id);
     }
 
     function updateShiftDisplay() {
@@ -654,82 +707,172 @@
     function render() {
       saveState();
 
-      document.getElementById("mapProviderSelect").value = state.mapProvider;
+      const loginView = document.getElementById("loginView");
+      const appShell = document.getElementById("appShell");
+      const workerView = document.getElementById("workerView");
+      const managerView = document.getElementById("managerView");
+      const roleBadge = document.getElementById("roleBadge");
 
-      const isChecklist = state.view === "checklist";
-      document.getElementById("tabChecklist").classList.toggle("active", isChecklist);
-      document.getElementById("tabManager").classList.toggle("active", !isChecklist);
-      document.getElementById("checklistView").classList.toggle("hidden", !isChecklist);
-      document.getElementById("managerView").classList.toggle("hidden", isChecklist);
-
-      const activeListSelect = document.getElementById("activeListSelect");
-      const activeMachineSelect = document.getElementById("activeMachineSelect");
-      const listAssigneeSelect = document.getElementById("listAssigneeSelect");
-      const quickSpotMachine = document.getElementById("quickSpotMachine");
-      const managerTargetListSelect = document.getElementById("managerTargetListSelect");
-      const managerSpotMachine = document.getElementById("managerSpotMachine");
-
-      activeListSelect.innerHTML = "";
-      activeMachineSelect.innerHTML = "";
-      listAssigneeSelect.innerHTML = "";
-      quickSpotMachine.innerHTML = "";
-      managerTargetListSelect.innerHTML = "";
-      managerSpotMachine.innerHTML = "";
-
-      state.lists.forEach(l => {
-        const w = getWorker(l.assigneeId);
-        const label = `${l.title}${w ? ` (${w.name})` : ""}`;
-        activeListSelect.add(new Option(label, l.id));
-        managerTargetListSelect.add(new Option(label, l.id));
-      });
-      if (!state.lists.some(l => l.id === state.activeListId) && state.lists[0]) {
-        state.activeListId = state.lists[0].id;
+      if (!state.session) {
+        roleBadge.textContent = "Innskráning";
+        loginView.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        return;
       }
-      activeListSelect.value = state.activeListId;
-      managerTargetListSelect.value = state.activeListId;
+
+      const isManager = state.session.role === "manager";
+      roleBadge.textContent = isManager ? "Verkstjóri" : "Verktaki";
+      loginView.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      workerView.classList.toggle("hidden", isManager);
+      managerView.classList.toggle("hidden", !isManager);
+
+      document.getElementById("sessionUserText").textContent =
+        `${state.session.name} (${state.session.email})`;
+
+      const accessibleLists = getAccessibleLists();
+      if (!accessibleLists.some(l => l.id === state.activeListId)) {
+        state.activeListId = accessibleLists[0]?.id || "";
+      }
 
       if (!state.machines.some(m => m.id === state.activeMachineId) && state.machines[0]) {
         state.activeMachineId = state.machines[0].id;
       }
 
+      if (isManager) {
+        const mgrEmail = normalizeEmail(state.session.email);
+        const mgr = getManagerByEmail(mgrEmail);
+        const companyTitle = mgr?.companyName || state.companyName || "Klukka Fyrirtæki";
+        document.getElementById("companyNameInput").value = companyTitle;
+
+        const myWorkers = state.workers.filter(w => normalizeEmail(w.managerEmail) === mgrEmail);
+        document.getElementById("sessionSubText").textContent =
+          `${companyTitle} • ${myWorkers.length} verktakar í fyrirtæki`;
+
+        const groupList = document.getElementById("groupList");
+        groupList.innerHTML = "";
+        if (myWorkers.length === 0) {
+          groupList.innerHTML = `<div class="meta" style="margin-bottom:0;">Enginn verktaki boðaður í fyrirtækið enn.</div>`;
+        } else {
+          myWorkers.forEach(w => {
+            const row = document.createElement("div");
+            row.className = "worker-row";
+            row.innerHTML = `<strong>${w.name}</strong> • ${w.duty}<div class="meta" style="margin-bottom:0;">${w.email} • ${w.inviteStatus || "Boð sent"}</div>`;
+            groupList.appendChild(row);
+          });
+        }
+
+        const machineChips = document.getElementById("machineChips");
+        machineChips.innerHTML = "";
+        state.machines.forEach(m => {
+          const span = document.createElement("span");
+          span.className = "chip";
+          span.textContent = m.name;
+          machineChips.appendChild(span);
+        });
+
+        const listAssigneeSelect = document.getElementById("listAssigneeSelect");
+        const managerTargetListSelect = document.getElementById("managerTargetListSelect");
+        const managerSpotMachine = document.getElementById("managerSpotMachine");
+
+        listAssigneeSelect.innerHTML = "";
+        managerTargetListSelect.innerHTML = "";
+        managerSpotMachine.innerHTML = "";
+
+        myWorkers.forEach(w => {
+          listAssigneeSelect.add(new Option(`${w.name} (${w.email}) — ${w.duty}`, w.id));
+        });
+
+        state.lists.forEach(l => {
+          const w = getWorker(l.assigneeId);
+          managerTargetListSelect.add(new Option(`${l.title}${w ? ` (${w.name})` : ""}`, l.id));
+        });
+        if (state.lists.some(l => l.id === state.activeListId)) {
+          managerTargetListSelect.value = state.activeListId;
+        }
+
+        state.machines.forEach(m => {
+          managerSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
+        });
+
+        const hoursSummaryEl = document.getElementById("managerHoursSummary");
+        hoursSummaryEl.innerHTML = "";
+        myWorkers.forEach(w => {
+          const wLogs = state.shiftLogs.filter(log => normalizeEmail(log.workerEmail) === normalizeEmail(w.email));
+          const totalMs = wLogs.reduce((sum, item) => sum + (Number(item.durationMs) || 0), 0);
+          const activeForWorker = state.activeShift && normalizeEmail(state.activeShift.workerEmail) === normalizeEmail(w.email);
+          const card = document.createElement("div");
+          card.className = "shift-log-item";
+          card.innerHTML = `
+            <strong>${w.name}</strong> (${w.email}) • Samtals: <strong>${formatDurationMs(totalMs)}</strong>
+            <div class="meta" style="margin-bottom:0;">
+              ${wLogs.length} lokaðar vaktir${activeForWorker ? " • Á vakt núna" : ""}
+            </div>
+          `;
+          hoursSummaryEl.appendChild(card);
+        });
+
+        const managerOverview = document.getElementById("managerOverview");
+        managerOverview.innerHTML = "";
+        state.lists.forEach(l => {
+          const w = getWorker(l.assigneeId);
+          const doneCount = l.tasks.filter(t => t.done).length;
+          const prioCount = l.tasks.filter(t => !t.done && isPriority(t)).length;
+          const div = document.createElement("div");
+          div.className = "shift-log-item";
+          div.innerHTML = `
+            <strong>${l.title}</strong> • ${doneCount}/${l.tasks.length} búið
+            <div class="meta" style="margin-bottom:0;">
+              Verktaki: ${w ? `${w.name} (${w.email})` : "Óúthlutað"} • Forgangsverk eftir: ${prioCount}
+            </div>
+          `;
+          managerOverview.appendChild(div);
+        });
+
+        return;
+      }
+
+      const worker = getWorkerByEmail(state.session.email);
+      const mgr = worker ? getManagerByEmail(worker.managerEmail) : null;
+      const companyLabel = mgr?.companyName || state.companyName || "Klukka Fyrirtæki";
+      document.getElementById("sessionSubText").textContent =
+        `${companyLabel}${worker ? ` • ${worker.duty}` : ""}`;
+
+      document.getElementById("mapProviderSelect").value = state.mapProvider;
+
+      const activeListSelect = document.getElementById("activeListSelect");
+      const activeMachineSelect = document.getElementById("activeMachineSelect");
+      const quickSpotMachine = document.getElementById("quickSpotMachine");
+
+      activeListSelect.innerHTML = "";
+      activeMachineSelect.innerHTML = "";
+      quickSpotMachine.innerHTML = "";
+
+      accessibleLists.forEach(l => {
+        activeListSelect.add(new Option(l.title, l.id));
+      });
+      if (state.activeListId) {
+        activeListSelect.value = state.activeListId;
+      }
+
       state.machines.forEach(m => {
         activeMachineSelect.add(new Option(`Vél á vakt: ${m.name}`, m.id));
         quickSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
-        managerSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
       });
       activeMachineSelect.value = state.activeMachineId;
       quickSpotMachine.value = state.activeMachineId;
 
-      state.workers.forEach(w => {
-        listAssigneeSelect.add(new Option(`${w.name} — ${w.duty}`, w.id));
-      });
-
-      const groupChips = document.getElementById("groupChips");
-      groupChips.innerHTML = "";
-      state.workers.forEach(w => {
-        const span = document.createElement("span");
-        span.className = "chip";
-        span.textContent = `${w.name} • ${w.duty}`;
-        groupChips.appendChild(span);
-      });
-
-      const machineChips = document.getElementById("machineChips");
-      machineChips.innerHTML = "";
-      state.machines.forEach(m => {
-        const span = document.createElement("span");
-        span.className = "chip";
-        span.textContent = m.name;
-        machineChips.appendChild(span);
-      });
-
       updateShiftDisplay();
 
+      const myShiftLogs = state.shiftLogs.filter(
+        log => normalizeEmail(log.workerEmail) === normalizeEmail(state.session.email)
+      );
       const shiftHistoryEl = document.getElementById("shiftHistory");
       shiftHistoryEl.innerHTML = "";
-      if (!state.shiftLogs || state.shiftLogs.length === 0) {
+      if (myShiftLogs.length === 0) {
         shiftHistoryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar lokaðar vaktir skráðar enn.</div>`;
       } else {
-        state.shiftLogs.slice(0, 6).forEach(log => {
+        myShiftLogs.slice(0, 6).forEach(log => {
           const item = document.createElement("div");
           item.className = "shift-log-item";
           item.innerHTML = `
@@ -742,15 +885,24 @@
         });
       }
 
-      const currentList = state.lists.find(l => l.id === state.activeListId);
+      const currentList = accessibleLists.find(l => l.id === state.activeListId);
       const nextSpotBox = document.getElementById("nextSpotBox");
       const checklistItems = document.getElementById("checklistItems");
       nextSpotBox.innerHTML = "";
       checklistItems.innerHTML = "";
 
-      if (!currentList) return;
+      if (!currentList) {
+        document.getElementById("listMetaText").textContent = "Enginn verklisti úthlutaður";
+        document.getElementById("progressCount").textContent = "0 / 0";
+        nextSpotBox.innerHTML = `
+          <div class="next-box">
+            <div class="next-tag">Enginn listi</div>
+            <div class="next-place">Enginn verklisti er skráður á ${state.session.email} ennþá</div>
+          </div>
+        `;
+        return;
+      }
 
-      const worker = getWorker(currentList.assigneeId);
       document.getElementById("listMetaText").textContent =
         worker ? `${worker.name} • ${worker.duty}` : "Vaktlisti";
 
@@ -820,6 +972,60 @@
       });
     }
 
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const email = normalizeEmail(document.getElementById("loginEmail").value);
+      const statusEl = document.getElementById("loginStatus");
+
+      if (!email || !email.includes("@")) {
+        statusEl.textContent = "Sláðu inn gilt netfang.";
+        return;
+      }
+
+      const worker = getWorkerByEmail(email);
+      if (worker) {
+        worker.inviteStatus = "Virkt í fyrirtæki";
+        const assignedList = state.lists.find(l => l.assigneeId === worker.id);
+        if (assignedList) {
+          state.activeListId = assignedList.id;
+        }
+        state.session = { role: "worker", email: worker.email, name: worker.name };
+        statusEl.textContent = "";
+        render();
+        return;
+      }
+
+      let mgr = getManagerByEmail(email);
+      if (!mgr) {
+        mgr = {
+          id: "mgr-" + Date.now(),
+          name: email.split("@")[0],
+          email,
+          companyName: state.companyName || "Klukka Fyrirtæki"
+        };
+        state.managers.push(mgr);
+      }
+
+      state.session = { role: "manager", email: mgr.email, name: mgr.name };
+      statusEl.textContent = "";
+      render();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.session = null;
+      render();
+    });
+
+    document.getElementById("saveCompanyBtn").addEventListener("click", () => {
+      if (!state.session || state.session.role !== "manager") return;
+      const val = document.getElementById("companyNameInput").value.trim();
+      if (!val) return;
+      state.companyName = val;
+      const mgr = getManagerByEmail(state.session.email);
+      if (mgr) mgr.companyName = val;
+      document.getElementById("inviteStatus").textContent = `Fyrirtæki vistað: ${val}`;
+      render();
+    });
+
     window.toggleTask = function(taskId) {
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!currentList) return;
@@ -845,10 +1051,11 @@
     });
 
     document.getElementById("clockInBtn").addEventListener("click", () => {
-      if (state.activeShift) return;
+      if (state.activeShift || !state.session) return;
       const currentList = state.lists.find(l => l.id === state.activeListId);
       state.activeShift = {
         startedAt: new Date().toISOString(),
+        workerEmail: state.session.email,
         machineId: state.activeMachineId,
         machineName: getMachineName(state.activeMachineId),
         listTitle: currentList ? currentList.title : "Vaktlisti"
@@ -859,14 +1066,16 @@
     document.getElementById("clockOutBtn").addEventListener("click", () => {
       if (!state.activeShift) return;
       const endedAt = new Date().toISOString();
-      const durationMs = new Date(endedAt).getTime() - new Date(state.activeShift.startedAt).getTime();
+      const durationMs = Math.max(0, new Date(endedAt).getTime() - new Date(state.activeShift.startedAt).getTime());
       state.shiftLogs.unshift({
         id: "sh-" + Date.now(),
+        workerEmail: state.activeShift.workerEmail || state.session?.email || "",
         machineId: state.activeShift.machineId,
         machineName: state.activeShift.machineName,
         listTitle: state.activeShift.listTitle,
         startedAt: state.activeShift.startedAt,
         endedAt,
+        durationMs,
         durationText: formatDurationMs(durationMs)
       });
       state.activeShift = null;
@@ -874,7 +1083,7 @@
     });
 
     setInterval(() => {
-      if (state.activeShift) {
+      if (state.activeShift && state.session?.role === "worker") {
         updateShiftDisplay();
       }
     }, 15000);
@@ -973,16 +1182,6 @@
 
       currentList.tasks = [...reordered, ...doneTasks];
       setStatus("Óloknum stöðum raðað eftir nálægð (forgangsverk fremst).");
-      render();
-    });
-
-    document.getElementById("tabChecklist").addEventListener("click", () => {
-      state.view = "checklist";
-      render();
-    });
-
-    document.getElementById("tabManager").addEventListener("click", () => {
-      state.view = "manager";
       render();
     });
 
@@ -1088,11 +1287,40 @@
     });
 
     document.getElementById("addWorkerBtn").addEventListener("click", () => {
-      const name = document.getElementById("newWorkerName").value.trim();
+      if (!state.session || state.session.role !== "manager") return;
+      const nameInput = document.getElementById("newWorkerName");
+      const emailInput = document.getElementById("newWorkerEmail");
+      const name = nameInput.value.trim();
+      const email = normalizeEmail(emailInput.value);
       const duty = document.getElementById("newWorkerRole").value;
-      if (!name) return;
-      state.workers.push({ id: "w-" + Date.now(), name, duty });
-      document.getElementById("newWorkerName").value = "";
+      const statusEl = document.getElementById("inviteStatus");
+
+      if (!email || !email.includes("@")) {
+        statusEl.textContent = "Sláðu inn gilt netfang fyrir verktakann.";
+        return;
+      }
+
+      const finalName = name || email.split("@")[0];
+      const existing = getWorkerByEmail(email);
+      if (existing) {
+        existing.name = finalName;
+        existing.duty = duty;
+        existing.managerEmail = normalizeEmail(state.session.email);
+        existing.inviteStatus = "Boð uppfært í fyrirtæki";
+      } else {
+        state.workers.push({
+          id: "w-" + Date.now(),
+          name: finalName,
+          email,
+          duty,
+          managerEmail: normalizeEmail(state.session.email),
+          inviteStatus: "Boðið í fyrirtæki"
+        });
+      }
+
+      statusEl.textContent = `Boð sent til ${email}`;
+      nameInput.value = "";
+      emailInput.value = "";
       render();
     });
 
@@ -1107,18 +1335,19 @@
     });
 
     document.getElementById("createListBtn").addEventListener("click", () => {
+      if (!state.session || state.session.role !== "manager") return;
       const title = document.getElementById("listTitle").value.trim();
       const assigneeId = document.getElementById("listAssigneeSelect").value;
-      if (!title) return;
+      if (!title || !assigneeId) return;
       const id = "list-" + Date.now();
       state.lists.push({
         id,
         title,
         assigneeId,
+        managerEmail: normalizeEmail(state.session.email),
         tasks: []
       });
       state.activeListId = id;
-      state.view = "checklist";
       document.getElementById("listTitle").value = "";
       render();
     });
