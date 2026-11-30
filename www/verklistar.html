@@ -15,7 +15,7 @@
       --accent: #38bdf8;
       --success: #22c55e;
       --success-bg: rgba(34, 197, 94, 0.14);
-      --next-bg: rgba(56, 189, 248, 0.12);
+      --next-bg: rgba(56, 189, 94, 0.12);
       --urgent: #ef4444;
       --urgent-bg: rgba(239, 68, 68, 0.16);
       --warn: #f59e0b;
@@ -251,6 +251,13 @@
       font-size: 17px;
       font-weight: 800;
       color: var(--accent);
+    }
+
+    .pay-highlight {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      padding: 12px;
     }
 
     .shift-log-item,
@@ -504,6 +511,7 @@
             <button id="saveCompanyBtn" type="button" class="action-btn secondary-btn">Vista nafn fyrirtækis</button>
             <input id="newWorkerName" placeholder="Nafn verktaka" />
             <input id="newWorkerEmail" type="email" placeholder="Netfang verktaka (t.d. verktaki@gmail.com)" />
+            <input id="newWorkerRate" type="number" min="0" step="50" placeholder="Tímakaup (kr./klst., t.d. 6500)" inputmode="numeric" />
             <select id="newWorkerRole">
               <option value="Mokstur">Mokstur</option>
               <option value="Söltun">Söltun</option>
@@ -512,6 +520,34 @@
             <button id="addWorkerBtn" type="button" class="action-btn">Bjóða verktaka í fyrirtækið</button>
             <div id="inviteStatus" class="status-note"></div>
             <div id="groupList" class="stack"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tímakaup, tímar &amp; launareikningur</h2>
+          <div class="stack">
+            <select id="payrollWorkerSelect"></select>
+            <div class="two-col">
+              <input id="workerHourlyRateInput" type="number" min="0" step="50" placeholder="Tímakaup (kr./klst.)" inputmode="numeric" />
+              <button id="saveWorkerRateBtn" type="button" class="action-btn">Vista tímakaup</button>
+            </div>
+            <div id="rateStatus" class="status-note"></div>
+
+            <input id="mgrHistoryDateInput" type="date" />
+            <div class="three-col">
+              <button id="mgrPrevDayBtn" type="button" class="action-btn secondary-btn">← Fyrri dagur</button>
+              <button id="mgrTodayBtn" type="button" class="action-btn secondary-btn">Í dag</button>
+              <button id="mgrNextDayBtn" type="button" class="action-btn secondary-btn">Næsti dagur →</button>
+            </div>
+            <select id="mgrPeriodMode">
+              <option value="day">Valinn dagur</option>
+              <option value="week">Vika valins dags</option>
+              <option value="month">Mánuður valins dags</option>
+              <option value="all">Allir tímar (öll saga)</option>
+            </select>
+
+            <div id="payrollResultBox" class="pay-highlight"></div>
+            <div id="mgrWorkerShiftLogs" class="stack"></div>
           </div>
         </div>
 
@@ -549,7 +585,7 @@
         </div>
 
         <div class="card">
-          <h2>Tímar verktaka &amp; staða verklista</h2>
+          <h2>Heildaryfirlit verktaka &amp; verklista</h2>
           <div id="managerHoursSummary" class="stack"></div>
           <div id="managerOverview" class="stack" style="margin-top:10px;"></div>
         </div>
@@ -558,7 +594,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v11";
+    const STORAGE_KEY = "klukka_verklistar_v12";
 
     const defaultState = {
       session: null,
@@ -573,7 +609,7 @@
         { id: "mgr-1", name: "Verkstjóri", email: "verkstjori@gmail.com", companyName: "Klukka Fyrirtæki" }
       ],
       workers: [
-        { id: "w-1", name: "Verktaki", email: "verktaki@gmail.com", duty: "Mokstur", managerEmail: "verkstjori@gmail.com", inviteStatus: "Samþykkt í fyrirtæki" }
+        { id: "w-1", name: "Verktaki", email: "verktaki@gmail.com", duty: "Mokstur", hourlyRate: 6500, managerEmail: "verkstjori@gmail.com", inviteStatus: "Samþykkt í fyrirtæki" }
       ],
       machines: [
         { id: "m-1", name: "Traktor 1" },
@@ -597,6 +633,9 @@
     let state = loadState();
     let selectedHistoryDate = toLocalDateInputValue(new Date());
     let selectedHistoryMode = "day";
+    let selectedMgrWorkerId = "";
+    let selectedMgrDate = toLocalDateInputValue(new Date());
+    let selectedMgrMode = "month";
 
     function loadState() {
       try {
@@ -613,6 +652,16 @@
 
     function normalizeEmail(email) {
       return (email || "").trim().toLowerCase();
+    }
+
+    function formatIsk(amount) {
+      return `${Math.round(Number(amount) || 0).toLocaleString("is-IS")} kr.`;
+    }
+
+    function calcPayForMs(ms, hourlyRate) {
+      const hours = Math.max(0, Number(ms) || 0) / 3600000;
+      const rate = Math.max(0, Number(hourlyRate) || 0);
+      return hours * rate;
     }
 
     function toLocalDateInputValue(d) {
@@ -643,7 +692,7 @@
     }
 
     function startOfWeekMs(d) {
-      const dayOffset = (d.getDay() + 6) % 7; // Mánudagur = 0
+      const dayOffset = (d.getDay() + 6) % 7;
       return new Date(d.getFullYear(), d.getMonth(), d.getDate() - dayOffset, 0, 0, 0, 0).getTime();
     }
 
@@ -711,6 +760,42 @@
 
     function sumHoursInRange(intervals, rangeStart, rangeEnd) {
       return intervals.reduce((acc, item) => acc + overlapMs(item.start, item.end, rangeStart, rangeEnd), 0);
+    }
+
+    function getPeriodData(intervals, dateStr, mode) {
+      const pickedDate = parseDateInput(dateStr);
+      if (mode === "day") {
+        const rangeStart = startOfDayMs(pickedDate);
+        const rangeEnd = endOfDayMs(pickedDate);
+        return {
+          label: formatShortDate(pickedDate),
+          filtered: intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0),
+          totalMs: sumHoursInRange(intervals, rangeStart, rangeEnd)
+        };
+      }
+      if (mode === "week") {
+        const rangeStart = startOfWeekMs(pickedDate);
+        const rangeEnd = endOfWeekMs(pickedDate);
+        return {
+          label: `Vika ${formatShortDate(rangeStart)}`,
+          filtered: intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0),
+          totalMs: sumHoursInRange(intervals, rangeStart, rangeEnd)
+        };
+      }
+      if (mode === "month") {
+        const rangeStart = startOfMonthMs(pickedDate);
+        const rangeEnd = endOfMonthMs(pickedDate);
+        return {
+          label: pickedDate.toLocaleDateString("is-IS", { month: "short", year: "numeric" }),
+          filtered: intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0),
+          totalMs: sumHoursInRange(intervals, rangeStart, rangeEnd)
+        };
+      }
+      return {
+        label: "Öll saga",
+        filtered: intervals,
+        totalMs: intervals.reduce((acc, i) => acc + i.durationMs, 0)
+      };
     }
 
     function formatTime(iso) {
@@ -853,47 +938,19 @@
       dateInput.value = selectedHistoryDate;
       modeSelect.value = selectedHistoryMode;
 
-      const pickedDate = parseDateInput(selectedHistoryDate);
-      let filtered = intervals;
-      let rangeStart = 0;
-      let rangeEnd = Number.MAX_SAFE_INTEGER;
-      let periodLabel = "Allir tímar";
-
-      if (selectedHistoryMode === "day") {
-        rangeStart = startOfDayMs(pickedDate);
-        rangeEnd = endOfDayMs(pickedDate);
-        periodLabel = formatShortDate(pickedDate);
-        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
-      } else if (selectedHistoryMode === "week") {
-        rangeStart = startOfWeekMs(pickedDate);
-        rangeEnd = endOfWeekMs(pickedDate);
-        periodLabel = `Vika ${formatShortDate(rangeStart)}`;
-        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
-      } else if (selectedHistoryMode === "month") {
-        rangeStart = startOfMonthMs(pickedDate);
-        rangeEnd = endOfMonthMs(pickedDate);
-        periodLabel = pickedDate.toLocaleDateString("is-IS", { month: "short", year: "numeric" });
-        filtered = intervals.filter(i => overlapMs(i.start, i.end, rangeStart, rangeEnd) > 0);
-      } else {
-        periodLabel = "Öll saga";
-      }
-
-      const periodMs = selectedHistoryMode === "all"
-        ? intervals.reduce((acc, i) => acc + i.durationMs, 0)
-        : sumHoursInRange(intervals, rangeStart, rangeEnd);
-
-      document.getElementById("selectedPeriodLabel").textContent = periodLabel;
-      document.getElementById("selectedPeriodHours").textContent = formatDurationMs(periodMs);
+      const period = getPeriodData(intervals, selectedHistoryDate, selectedHistoryMode);
+      document.getElementById("selectedPeriodLabel").textContent = period.label;
+      document.getElementById("selectedPeriodHours").textContent = formatDurationMs(period.totalMs);
 
       const shiftHistoryEl = document.getElementById("shiftHistory");
       shiftHistoryEl.innerHTML = "";
 
-      if (filtered.length === 0) {
+      if (period.filtered.length === 0) {
         shiftHistoryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar vaktir skráðar á þessu tímabili.</div>`;
         return;
       }
 
-      filtered.forEach(item => {
+      period.filtered.forEach(item => {
         const div = document.createElement("div");
         div.className = "shift-log-item";
         div.innerHTML = `
@@ -904,6 +961,71 @@
         `;
         shiftHistoryEl.appendChild(div);
       });
+    }
+
+    function renderManagerPayrollReview(myWorkers) {
+      const payrollSelect = document.getElementById("payrollWorkerSelect");
+      const rateInput = document.getElementById("workerHourlyRateInput");
+      const dateInput = document.getElementById("mgrHistoryDateInput");
+      const modeSelect = document.getElementById("mgrPeriodMode");
+      const resultBox = document.getElementById("payrollResultBox");
+      const logsBox = document.getElementById("mgrWorkerShiftLogs");
+
+      payrollSelect.innerHTML = "";
+      logsBox.innerHTML = "";
+
+      if (!myWorkers || myWorkers.length === 0) {
+        resultBox.innerHTML = `<div class="meta" style="margin-bottom:0;">Enginn verktaki skráður til að reikna laun fyrir.</div>`;
+        return;
+      }
+
+      if (!myWorkers.some(w => w.id === selectedMgrWorkerId)) {
+        selectedMgrWorkerId = myWorkers[0].id;
+      }
+
+      myWorkers.forEach(w => {
+        const rate = Number(w.hourlyRate) || 0;
+        payrollSelect.add(new Option(`${w.name} (${w.email}) • ${formatIsk(rate)}/klst.`, w.id));
+      });
+      payrollSelect.value = selectedMgrWorkerId;
+
+      const currentWorker = getWorker(selectedMgrWorkerId) || myWorkers[0];
+      const rate = Number(currentWorker.hourlyRate) || 0;
+      rateInput.value = rate > 0 ? String(rate) : "";
+
+      dateInput.value = selectedMgrDate;
+      modeSelect.value = selectedMgrMode;
+
+      const intervals = getWorkerIntervals(currentWorker.email);
+      const period = getPeriodData(intervals, selectedMgrDate, selectedMgrMode);
+      const payAmount = calcPayForMs(period.totalMs, rate);
+
+      resultBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+          <strong>${currentWorker.name} (${period.label})</strong>
+          <span style="font-size:18px; font-weight:800; color:#86efac;">${formatIsk(payAmount)}</span>
+        </div>
+        <div class="meta" style="margin-bottom:0; margin-top:4px;">
+          Tímar á tímabili: <strong>${formatDurationMs(period.totalMs)}</strong> • Tímakaup: <strong>${formatIsk(rate)}/klst.</strong>
+        </div>
+      `;
+
+      if (period.filtered.length === 0) {
+        logsBox.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar vaktfærslur hjá ${currentWorker.name} á valda tímabili.</div>`;
+      } else {
+        period.filtered.forEach(item => {
+          const linePay = calcPayForMs(item.durationMs, rate);
+          const row = document.createElement("div");
+          row.className = "shift-log-item";
+          row.innerHTML = `
+            <strong>${formatShortDate(item.start)}</strong> • ${formatDurationMs(item.durationMs)} • <strong>${formatIsk(linePay)}</strong>
+            <div class="meta" style="margin-bottom:0;">
+              ${item.machineName} • ${item.listTitle} • ${formatTime(item.startedAt)} – ${item.isActive ? "Í gangi" : formatTime(item.endedAt)}
+            </div>
+          `;
+          logsBox.appendChild(row);
+        });
+      }
     }
 
     async function geocodeAddress(queryText) {
@@ -999,10 +1121,12 @@
           myWorkers.forEach(w => {
             const row = document.createElement("div");
             row.className = "worker-row";
-            row.innerHTML = `<strong>${w.name}</strong> • ${w.duty}<div class="meta" style="margin-bottom:0;">${w.email} • ${w.inviteStatus || "Boð sent"}</div>`;
+            row.innerHTML = `<strong>${w.name}</strong> • ${w.duty} • <strong>${formatIsk(w.hourlyRate || 0)}/klst.</strong><div class="meta" style="margin-bottom:0;">${w.email} • ${w.inviteStatus || "Boð sent"}</div>`;
             groupList.appendChild(row);
           });
         }
+
+        renderManagerPayrollReview(myWorkers);
 
         const machineChips = document.getElementById("machineChips");
         machineChips.innerHTML = "";
@@ -1042,13 +1166,14 @@
         myWorkers.forEach(w => {
           const intervals = getWorkerIntervals(w.email);
           const totalMs = intervals.reduce((sum, item) => sum + item.durationMs, 0);
+          const totalPay = calcPayForMs(totalMs, w.hourlyRate || 0);
           const activeForWorker = intervals.some(i => i.isActive);
           const card = document.createElement("div");
           card.className = "shift-log-item";
           card.innerHTML = `
-            <strong>${w.name}</strong> (${w.email}) • Samtals: <strong>${formatDurationMs(totalMs)}</strong>
+            <strong>${w.name}</strong> • <strong>${formatDurationMs(totalMs)}</strong> • <strong>${formatIsk(totalPay)}</strong>
             <div class="meta" style="margin-bottom:0;">
-              ${intervals.length} vaktfærslur${activeForWorker ? " • Á vakt núna" : ""}
+              ${w.email} • ${formatIsk(w.hourlyRate || 0)}/klst. • ${intervals.length} vaktfærslur${activeForWorker ? " • Á vakt núna" : ""}
             </div>
           `;
           hoursSummaryEl.appendChild(card);
@@ -1193,6 +1318,53 @@
         checklistItems.appendChild(div);
       });
     }
+
+    document.getElementById("payrollWorkerSelect").addEventListener("change", e => {
+      selectedMgrWorkerId = e.target.value;
+      document.getElementById("rateStatus").textContent = "";
+      render();
+    });
+
+    document.getElementById("saveWorkerRateBtn").addEventListener("click", () => {
+      if (!state.session || state.session.role !== "manager") return;
+      const worker = getWorker(selectedMgrWorkerId);
+      const rateVal = Number(document.getElementById("workerHourlyRateInput").value);
+      const statusEl = document.getElementById("rateStatus");
+      if (!worker || Number.isNaN(rateVal) || rateVal < 0) {
+        statusEl.textContent = "Sláðu inn gilt tímakaup (0 eða hærra).";
+        return;
+      }
+      worker.hourlyRate = Math.round(rateVal);
+      statusEl.textContent = `Tímakaup fyrir ${worker.name} vistað: ${formatIsk(worker.hourlyRate)}/klst.`;
+      render();
+    });
+
+    document.getElementById("mgrHistoryDateInput").addEventListener("change", e => {
+      if (e.target.value) {
+        selectedMgrDate = e.target.value;
+        render();
+      }
+    });
+
+    document.getElementById("mgrPrevDayBtn").addEventListener("click", () => {
+      selectedMgrDate = shiftDateStr(selectedMgrDate, -1);
+      render();
+    });
+
+    document.getElementById("mgrTodayBtn").addEventListener("click", () => {
+      selectedMgrDate = toLocalDateInputValue(new Date());
+      render();
+    });
+
+    document.getElementById("mgrNextDayBtn").addEventListener("click", () => {
+      selectedMgrDate = shiftDateStr(selectedMgrDate, 1);
+      render();
+    });
+
+    document.getElementById("mgrPeriodMode").addEventListener("change", e => {
+      selectedMgrMode = e.target.value;
+      render();
+    });
 
     document.getElementById("historyDateInput").addEventListener("change", e => {
       if (e.target.value) {
@@ -1540,8 +1712,11 @@
       if (!state.session || state.session.role !== "manager") return;
       const nameInput = document.getElementById("newWorkerName");
       const emailInput = document.getElementById("newWorkerEmail");
+      const rateInput = document.getElementById("newWorkerRate");
       const name = nameInput.value.trim();
       const email = normalizeEmail(emailInput.value);
+      const rateRaw = Number(rateInput.value);
+      const hourlyRate = !Number.isNaN(rateRaw) && rateRaw >= 0 ? Math.round(rateRaw) : 0;
       const duty = document.getElementById("newWorkerRole").value;
       const statusEl = document.getElementById("inviteStatus");
 
@@ -1555,6 +1730,9 @@
       if (existing) {
         existing.name = finalName;
         existing.duty = duty;
+        if (rateInput.value.trim() !== "") {
+          existing.hourlyRate = hourlyRate;
+        }
         existing.managerEmail = normalizeEmail(state.session.email);
         existing.inviteStatus = "Boð uppfært í fyrirtæki";
       } else {
@@ -1563,6 +1741,7 @@
           name: finalName,
           email,
           duty,
+          hourlyRate,
           managerEmail: normalizeEmail(state.session.email),
           inviteStatus: "Boðið í fyrirtæki"
         });
@@ -1571,6 +1750,7 @@
       statusEl.textContent = `Boð sent til ${email}`;
       nameInput.value = "";
       emailInput.value = "";
+      rateInput.value = "";
       render();
     });
 
