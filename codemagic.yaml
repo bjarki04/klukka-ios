@@ -6,7 +6,7 @@
     environment:
       xcode: latest
       cocoapods: default
-      node: 20
+      node: 24
     scripts:
       - name: Install npm dependencies
         script: |
@@ -26,3 +26,4 @@
           else
             xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
           fi
+
