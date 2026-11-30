@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Klukka — Verklistar &amp; Tékklisti</title>
+  <title>Klukka — Verklistar &amp; Staðsetningar</title>
   <style>
     :root {
       --bg: #090d16;
@@ -101,9 +101,16 @@
       gap: 10px;
     }
 
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     input,
     select,
-    button.action-btn {
+    button.action-btn,
+    a.map-link {
       width: 100%;
       min-height: 48px;
       padding: 12px 14px;
@@ -111,12 +118,17 @@
       border: 1px solid var(--border);
       font-size: 16px;
       font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     input,
     select {
       background: var(--surface-2);
       color: var(--text);
+      justify-content: flex-start;
     }
 
     button.action-btn {
@@ -127,10 +139,12 @@
       cursor: pointer;
     }
 
-    button.secondary-btn {
+    button.secondary-btn,
+    a.map-link {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
+      font-weight: 600;
     }
 
     button.check-btn {
@@ -216,6 +230,12 @@
       border: 1px solid var(--border);
     }
 
+    .status-note {
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 16px;
+    }
+
     .hidden {
       display: none;
     }
@@ -239,6 +259,11 @@
             <span id="listMetaText"></span>
             <span id="progressCount"></span>
           </div>
+          <div class="two-col">
+            <button id="gpsCurrentBtn" type="button" class="action-btn secondary-btn">Sækja GPS</button>
+            <button id="sortByProximityBtn" type="button" class="action-btn secondary-btn">Raða eftir nálægð</button>
+          </div>
+          <div id="gpsStatus" class="status-note"></div>
           <div id="nextSpotBox"></div>
         </div>
       </div>
@@ -250,12 +275,17 @@
 
       <div class="card">
         <details>
-          <summary style="cursor:pointer; font-weight:700;">+ Bæta við stað á tékklista</summary>
+          <summary style="cursor:pointer; font-weight:700;">+ Bæta við staðsetningu á tékklista</summary>
           <div class="stack" style="margin-top:12px;">
-            <input id="quickSpotTitle" placeholder="Staður (t.d. Hafnarstræti 12)" />
-            <input id="quickSpotAddress" placeholder="Heimilisfang (valfrjálst)" />
+            <input id="quickSpotTitle" placeholder="Heiti staðar (t.d. Skólaplan)" />
+            <input id="quickSpotAddress" placeholder="Heimilisfang eða svæði (t.d. Hafnarstræti 12)" />
+            <div class="two-col">
+              <input id="quickSpotLat" placeholder="Breiddargráða (lat)" inputmode="decimal" />
+              <input id="quickSpotLng" placeholder="Lengdargráða (lng)" inputmode="decimal" />
+            </div>
+            <button id="fillSpotGpsBtn" type="button" class="action-btn secondary-btn">Fylla hnit úr GPS</button>
             <select id="quickSpotMachine"></select>
-            <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við stað</button>
+            <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við staðsetningu</button>
           </div>
         </details>
       </div>
@@ -288,7 +318,7 @@
       <div class="card">
         <h2>Nýr verklisti fyrir verktaka</h2>
         <div class="stack">
-          <input id="listTitle" placeholder="Heiti lista (t.d. 10 staðir — Lúkas)" />
+          <input id="listTitle" placeholder="Heiti lista (t.d. Snjómokstur — Lúkas)" />
           <select id="listAssigneeSelect"></select>
           <button id="createListBtn" type="button" class="action-btn">Stofna verklista</button>
         </div>
@@ -297,11 +327,12 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v2";
+    const STORAGE_KEY = "klukka_verklistar_v3";
 
     const defaultState = {
       view: "checklist",
       activeListId: "list-1",
+      currentCoords: null,
       workers: [
         { id: "w-lukas", name: "Lúkas", duty: "Mokstur" },
         { id: "w-jon", name: "Jón", duty: "Söltun" }
@@ -316,9 +347,9 @@
           title: "Snjómokstur — Lúkas",
           assigneeId: "w-lukas",
           tasks: [
-            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", machineId: "m-1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", machineId: "m-1", done: false, completedAt: null },
-            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", machineId: "m-1", done: false, completedAt: null }
+            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
           ]
         }
       ]
@@ -352,8 +383,59 @@
       return state.workers.find(w => w.id === id);
     }
 
+    function hasCoords(task) {
+      return typeof task.lat === "number" && !Number.isNaN(task.lat) &&
+             typeof task.lng === "number" && !Number.isNaN(task.lng);
+    }
+
+    function distanceKm(a, b) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lng - a.lng);
+      const h =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function getMapUrl(task) {
+      const target = hasCoords(task)
+        ? `${task.lat},${task.lng}`
+        : encodeURIComponent(task.address || task.title || "");
+      return `https://maps.apple.com/?q=${target}`;
+    }
+
     function orderedTasks(tasks) {
       return [...tasks.filter(t => !t.done), ...tasks.filter(t => t.done)];
+    }
+
+    function setStatus(msg) {
+      document.getElementById("gpsStatus").textContent = msg;
+    }
+
+    function fetchCurrentPosition(onSuccess) {
+      if (!navigator.geolocation) {
+        setStatus("GPS er ekki tiltækt í þessum vafra.");
+        return;
+      }
+      setStatus("Sæki staðsetningu...");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const coords = {
+            lat: Number(pos.coords.latitude.toFixed(6)),
+            lng: Number(pos.coords.longitude.toFixed(6))
+          };
+          state.currentCoords = coords;
+          saveState();
+          setStatus(`Staðsetning sótt: ${coords.lat}, ${coords.lng}`);
+          if (onSuccess) onSuccess(coords);
+        },
+        () => {
+          setStatus("Ekki tókst að sækja GPS — þú getur líka slegið inn heimilisfang eða hnit.");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }
 
     function render() {
@@ -428,16 +510,22 @@
       const nextTask = sorted.find(t => !t.done);
 
       if (nextTask) {
+        const hasLocation = Boolean(nextTask.address || hasCoords(nextTask));
         nextSpotBox.innerHTML = `
           <div class="next-box">
             <div class="next-tag">Næsti staður á tékklista</div>
             <div class="next-place">${nextTask.title}</div>
             <div class="meta">
-              ${nextTask.address ? `${nextTask.address} • ` : ""}Vél: ${getMachineName(nextTask.machineId)}
+              ${nextTask.address ? `Staðsetning: ${nextTask.address} • ` : ""}
+              ${hasCoords(nextTask) ? `Hnit: ${nextTask.lat}, ${nextTask.lng} • ` : ""}
+              Vél: ${getMachineName(nextTask.machineId)}
             </div>
-            <button type="button" class="action-btn check-btn" onclick="toggleTask('${nextTask.id}')">
-              Tékka út stað
-            </button>
+            <div class="stack">
+              <button type="button" class="action-btn check-btn" onclick="toggleTask('${nextTask.id}')">
+                Tékka út stað
+              </button>
+              ${hasLocation ? `<a class="map-link" href="${getMapUrl(nextTask)}" target="_blank" rel="noopener">Opna staðsetningu í korti</a>` : ""}
+            </div>
           </div>
         `;
       } else {
@@ -450,17 +538,23 @@
       }
 
       sorted.forEach((task, index) => {
+        const hasLocation = Boolean(task.address || hasCoords(task));
         const div = document.createElement("div");
         div.className = `check-item ${task.done ? "done" : ""}`;
         div.innerHTML = `
           <div class="check-title">${task.done ? "✓ " : ""}${index + 1}. ${task.title}</div>
           <div class="meta">
-            ${task.address ? `${task.address} • ` : ""}Vél: ${getMachineName(task.machineId)}
+            ${task.address ? `Staðsetning: ${task.address} • ` : ""}
+            ${hasCoords(task) ? `(${task.lat}, ${task.lng}) • ` : ""}
+            Vél: ${getMachineName(task.machineId)}
             ${task.done ? `<span class="done-time"> • Úttékkað ${formatTime(task.completedAt)}</span>` : ""}
           </div>
-          <button type="button" class="action-btn ${task.done ? "secondary-btn" : "check-btn"}" onclick="toggleTask('${task.id}')">
-            ${task.done ? "Opna aftur" : "Tékka út"}
-          </button>
+          <div class="stack">
+            <button type="button" class="action-btn ${task.done ? "secondary-btn" : "check-btn"}" onclick="toggleTask('${task.id}')">
+              ${task.done ? "Opna aftur" : "Tékka út"}
+            </button>
+            ${hasLocation ? `<a class="map-link" href="${getMapUrl(task)}" target="_blank" rel="noopener">Opna í korti</a>` : ""}
+          </div>
         `;
         checklistItems.appendChild(div);
       });
@@ -475,6 +569,54 @@
       task.completedAt = task.done ? new Date().toISOString() : null;
       render();
     };
+
+    document.getElementById("gpsCurrentBtn").addEventListener("click", () => {
+      fetchCurrentPosition();
+    });
+
+    document.getElementById("fillSpotGpsBtn").addEventListener("click", () => {
+      fetchCurrentPosition(coords => {
+        document.getElementById("quickSpotLat").value = coords.lat;
+        document.getElementById("quickSpotLng").value = coords.lng;
+      });
+    });
+
+    document.getElementById("sortByProximityBtn").addEventListener("click", () => {
+      const currentList = state.lists.find(l => l.id === state.activeListId);
+      if (!currentList) return;
+
+      const doneTasks = currentList.tasks.filter(t => t.done);
+      const pending = [...currentList.tasks.filter(t => !t.done)];
+
+      if (pending.length < 2 || !pending.every(hasCoords)) {
+        setStatus("Þarf GPS-hnit (lat/lng) á óloknum stöðum til að raða eftir nálægð.");
+        return;
+      }
+
+      let current = state.currentCoords || { lat: pending[0].lat, lng: pending[0].lng };
+      const reordered = [];
+
+      while (pending.length > 0) {
+        let bestIndex = 0;
+        let bestDist = Infinity;
+
+        for (let i = 0; i < pending.length; i++) {
+          const d = distanceKm(current, { lat: pending[i].lat, lng: pending[i].lng });
+          if (d < bestDist) {
+            bestDist = d;
+            bestIndex = i;
+          }
+        }
+
+        const [next] = pending.splice(bestIndex, 1);
+        reordered.push(next);
+        current = { lat: next.lat, lng: next.lng };
+      }
+
+      currentList.tasks = [...reordered, ...doneTasks];
+      setStatus("Óloknum stöðum raðað eftir nálægð.");
+      render();
+    });
 
     document.getElementById("tabChecklist").addEventListener("click", () => {
       state.view = "checklist";
@@ -494,19 +636,30 @@
     document.getElementById("quickAddSpotBtn").addEventListener("click", () => {
       const title = document.getElementById("quickSpotTitle").value.trim();
       const address = document.getElementById("quickSpotAddress").value.trim();
+      const latRaw = document.getElementById("quickSpotLat").value.trim();
+      const lngRaw = document.getElementById("quickSpotLng").value.trim();
       const machineId = document.getElementById("quickSpotMachine").value;
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!title || !currentList) return;
+
+      const lat = latRaw === "" ? null : Number(latRaw);
+      const lng = lngRaw === "" ? null : Number(lngRaw);
+
       currentList.tasks.push({
         id: "t-" + Date.now(),
         title,
         address,
+        lat: Number.isNaN(lat) ? null : lat,
+        lng: Number.isNaN(lng) ? null : lng,
         machineId,
         done: false,
         completedAt: null
       });
+
       document.getElementById("quickSpotTitle").value = "";
       document.getElementById("quickSpotAddress").value = "";
+      document.getElementById("quickSpotLat").value = "";
+      document.getElementById("quickSpotLng").value = "";
       render();
     });
 
