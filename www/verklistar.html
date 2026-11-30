@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Klukka — Verklistar &amp; Kort</title>
+  <title>Klukka — Tímaskráning &amp; Vélaval</title>
   <style>
     :root {
       --bg: #090d16;
@@ -18,6 +18,8 @@
       --next-bg: rgba(56, 189, 248, 0.12);
       --urgent: #ef4444;
       --urgent-bg: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.15);
     }
 
     * {
@@ -179,6 +181,61 @@
       font-size: 17px;
     }
 
+    button.clock-in-btn {
+      background: var(--success);
+      color: #052e16;
+      font-weight: 800;
+    }
+
+    button.clock-out-btn {
+      background: var(--warn);
+      color: #1c1102;
+      font-weight: 800;
+    }
+
+    .shift-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .shift-banner.active {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .shift-status {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .shift-banner.active .shift-status {
+      color: #86efac;
+    }
+
+    .shift-timer {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .shift-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .shift-log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
     .progress-row {
       display: flex;
       justify-content: space-between;
@@ -299,10 +356,23 @@
       <div class="card">
         <div class="stack">
           <select id="activeListSelect"></select>
+          <select id="activeMachineSelect"></select>
           <div class="progress-row">
             <span id="listMetaText"></span>
             <span id="progressCount"></span>
           </div>
+
+          <div id="shiftBanner" class="shift-banner">
+            <div id="shiftStatusLabel" class="shift-status">Ekki á vakt</div>
+            <div id="shiftTimerText" class="shift-timer">00:00</div>
+            <div id="shiftDetailText" class="shift-sub">Veldu vél og stimplaðu inn til að hefja tímaskráningu.</div>
+          </div>
+
+          <div class="two-col">
+            <button id="clockInBtn" type="button" class="action-btn clock-in-btn">Stimpla inn</button>
+            <button id="clockOutBtn" type="button" class="action-btn clock-out-btn">Stimpla út</button>
+          </div>
+
           <select id="mapProviderSelect">
             <option value="apple">Kort: Apple Maps</option>
             <option value="google">Kort: Google Maps</option>
@@ -341,6 +411,11 @@
             <button id="quickAddSpotBtn" type="button" class="action-btn">Bæta við staðsetningu</button>
           </div>
         </details>
+      </div>
+
+      <div class="card">
+        <h2>Tímaskráningar (vaktir)</h2>
+        <div id="shiftHistory" class="stack"></div>
       </div>
     </div>
 
@@ -395,13 +470,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v7";
+    const STORAGE_KEY = "klukka_verklistar_v8";
 
     const defaultState = {
       view: "checklist",
       mapProvider: "apple",
       activeListId: "list-1",
+      activeMachineId: "m-1",
       currentCoords: null,
+      activeShift: null,
+      shiftLogs: [],
       workers: [
         { id: "w-lukas", name: "Lúkas", duty: "Mokstur" },
         { id: "w-jon", name: "Jón", duty: "Söltun" }
@@ -416,9 +494,9 @@
           title: "Snjómokstur — Lúkas",
           assigneeId: "w-lukas",
           tasks: [
-            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4, Akureyri", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20, Akureyri", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2, Akureyri", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
+            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4, Akureyri", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null },
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20, Akureyri", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2, Akureyri", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", machineName: "Traktor 1", done: false, completedAt: null }
           ]
         }
       ]
@@ -444,8 +522,15 @@
       return new Date(iso).toLocaleTimeString("is-IS", { hour: "2-digit", minute: "2-digit" });
     }
 
-    function getMachineName(id) {
-      return state.machines.find(m => m.id === id)?.name || "Óskráð vél";
+    function formatDurationMs(ms) {
+      const totalMinutes = Math.max(0, Math.floor(Math.max(0, ms) / 60000));
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+    }
+
+    function getMachineName(id, fallbackName) {
+      return state.machines.find(m => m.id === id)?.name || fallbackName || "Óskráð vél";
     }
 
     function getWorker(id) {
@@ -492,6 +577,38 @@
 
     function setStatus(msg) {
       document.getElementById("gpsStatus").textContent = msg;
+    }
+
+    function updateShiftDisplay() {
+      const banner = document.getElementById("shiftBanner");
+      const statusEl = document.getElementById("shiftStatusLabel");
+      const timerEl = document.getElementById("shiftTimerText");
+      const detailEl = document.getElementById("shiftDetailText");
+      const clockInBtn = document.getElementById("clockInBtn");
+      const clockOutBtn = document.getElementById("clockOutBtn");
+
+      if (state.activeShift && state.activeShift.startedAt) {
+        const elapsed = Date.now() - new Date(state.activeShift.startedAt).getTime();
+        banner.classList.add("active");
+        statusEl.textContent = "Á vakt núna";
+        timerEl.textContent = formatDurationMs(elapsed);
+        detailEl.textContent =
+          `Stimplað inn kl. ${formatTime(state.activeShift.startedAt)} • Vél: ${state.activeShift.machineName}`;
+        clockInBtn.disabled = true;
+        clockInBtn.style.opacity = "0.5";
+        clockOutBtn.disabled = false;
+        clockOutBtn.style.opacity = "1";
+      } else {
+        banner.classList.remove("active");
+        statusEl.textContent = "Ekki á vakt";
+        timerEl.textContent = "00:00";
+        detailEl.textContent =
+          `Valin vél: ${getMachineName(state.activeMachineId)} • Smelltu á Stimpla inn`;
+        clockInBtn.disabled = false;
+        clockInBtn.style.opacity = "1";
+        clockOutBtn.disabled = true;
+        clockOutBtn.style.opacity = "0.5";
+      }
     }
 
     async function geocodeAddress(queryText) {
@@ -546,12 +663,14 @@
       document.getElementById("managerView").classList.toggle("hidden", isChecklist);
 
       const activeListSelect = document.getElementById("activeListSelect");
+      const activeMachineSelect = document.getElementById("activeMachineSelect");
       const listAssigneeSelect = document.getElementById("listAssigneeSelect");
       const quickSpotMachine = document.getElementById("quickSpotMachine");
       const managerTargetListSelect = document.getElementById("managerTargetListSelect");
       const managerSpotMachine = document.getElementById("managerSpotMachine");
 
       activeListSelect.innerHTML = "";
+      activeMachineSelect.innerHTML = "";
       listAssigneeSelect.innerHTML = "";
       quickSpotMachine.innerHTML = "";
       managerTargetListSelect.innerHTML = "";
@@ -569,13 +688,20 @@
       activeListSelect.value = state.activeListId;
       managerTargetListSelect.value = state.activeListId;
 
-      state.workers.forEach(w => {
-        listAssigneeSelect.add(new Option(`${w.name} — ${w.duty}`, w.id));
-      });
+      if (!state.machines.some(m => m.id === state.activeMachineId) && state.machines[0]) {
+        state.activeMachineId = state.machines[0].id;
+      }
 
       state.machines.forEach(m => {
+        activeMachineSelect.add(new Option(`Vél á vakt: ${m.name}`, m.id));
         quickSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
         managerSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
+      });
+      activeMachineSelect.value = state.activeMachineId;
+      quickSpotMachine.value = state.activeMachineId;
+
+      state.workers.forEach(w => {
+        listAssigneeSelect.add(new Option(`${w.name} — ${w.duty}`, w.id));
       });
 
       const groupChips = document.getElementById("groupChips");
@@ -595,6 +721,26 @@
         span.textContent = m.name;
         machineChips.appendChild(span);
       });
+
+      updateShiftDisplay();
+
+      const shiftHistoryEl = document.getElementById("shiftHistory");
+      shiftHistoryEl.innerHTML = "";
+      if (!state.shiftLogs || state.shiftLogs.length === 0) {
+        shiftHistoryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engar lokaðar vaktir skráðar enn.</div>`;
+      } else {
+        state.shiftLogs.slice(0, 6).forEach(log => {
+          const item = document.createElement("div");
+          item.className = "shift-log-item";
+          item.innerHTML = `
+            <strong>${log.machineName}</strong> • ${log.durationText}
+            <div class="meta" style="margin-bottom:0;">
+              ${log.listTitle} • ${formatTime(log.startedAt)} – ${formatTime(log.endedAt)}
+            </div>
+          `;
+          shiftHistoryEl.appendChild(item);
+        });
+      }
 
       const currentList = state.lists.find(l => l.id === state.activeListId);
       const nextSpotBox = document.getElementById("nextSpotBox");
@@ -617,6 +763,7 @@
 
       if (nextTask) {
         const hasLocation = Boolean(nextTask.address || hasCoords(nextTask));
+        const machineLabel = getMachineName(nextTask.machineId, nextTask.machineName);
         nextSpotBox.innerHTML = `
           <div class="next-box">
             <div class="check-header">
@@ -627,7 +774,7 @@
             <div class="meta">
               ${nextTask.address ? `Staðsetning: ${nextTask.address} • ` : ""}
               ${hasCoords(nextTask) ? `Hnit: ${nextTask.lat}, ${nextTask.lng} • ` : ""}
-              Vél: ${getMachineName(nextTask.machineId)}
+              Vél: ${machineLabel}
             </div>
             <div class="stack">
               <button type="button" class="action-btn check-btn" onclick="toggleTask('${nextTask.id}')">
@@ -648,6 +795,7 @@
 
       sorted.forEach((task, index) => {
         const hasLocation = Boolean(task.address || hasCoords(task));
+        const machineLabel = getMachineName(task.machineId, task.machineName);
         const div = document.createElement("div");
         div.className = `check-item ${task.done ? "done" : ""}`;
         div.innerHTML = `
@@ -658,7 +806,7 @@
           <div class="meta">
             ${task.address ? `Staðsetning: ${task.address} • ` : ""}
             ${hasCoords(task) ? `(${task.lat}, ${task.lng}) • ` : ""}
-            Vél: ${getMachineName(task.machineId)}
+            Vél: ${task.done && task.completedMachineName ? task.completedMachineName : machineLabel}
             ${task.done ? `<span class="done-time"> • Úttékkað ${formatTime(task.completedAt)}</span>` : ""}
           </div>
           <div class="stack">
@@ -679,8 +827,57 @@
       if (!task) return;
       task.done = !task.done;
       task.completedAt = task.done ? new Date().toISOString() : null;
+      if (task.done) {
+        task.completedMachineName = getMachineName(state.activeMachineId, getMachineName(task.machineId, task.machineName));
+      } else {
+        task.completedMachineName = null;
+      }
       render();
     };
+
+    document.getElementById("activeMachineSelect").addEventListener("change", e => {
+      state.activeMachineId = e.target.value;
+      if (state.activeShift) {
+        state.activeShift.machineId = state.activeMachineId;
+        state.activeShift.machineName = getMachineName(state.activeMachineId);
+      }
+      render();
+    });
+
+    document.getElementById("clockInBtn").addEventListener("click", () => {
+      if (state.activeShift) return;
+      const currentList = state.lists.find(l => l.id === state.activeListId);
+      state.activeShift = {
+        startedAt: new Date().toISOString(),
+        machineId: state.activeMachineId,
+        machineName: getMachineName(state.activeMachineId),
+        listTitle: currentList ? currentList.title : "Vaktlisti"
+      };
+      render();
+    });
+
+    document.getElementById("clockOutBtn").addEventListener("click", () => {
+      if (!state.activeShift) return;
+      const endedAt = new Date().toISOString();
+      const durationMs = new Date(endedAt).getTime() - new Date(state.activeShift.startedAt).getTime();
+      state.shiftLogs.unshift({
+        id: "sh-" + Date.now(),
+        machineId: state.activeShift.machineId,
+        machineName: state.activeShift.machineName,
+        listTitle: state.activeShift.listTitle,
+        startedAt: state.activeShift.startedAt,
+        endedAt,
+        durationText: formatDurationMs(durationMs)
+      });
+      state.activeShift = null;
+      render();
+    });
+
+    setInterval(() => {
+      if (state.activeShift) {
+        updateShiftDisplay();
+      }
+    }, 15000);
 
     document.getElementById("mapProviderSelect").addEventListener("change", e => {
       state.mapProvider = e.target.value;
@@ -803,8 +1000,8 @@
       const title = document.getElementById("quickSpotTitle").value.trim();
       const address = document.getElementById("quickSpotAddress").value.trim();
       const priority = document.getElementById("quickSpotPriority").checked;
-      let latRaw = document.getElementById("quickSpotLat").value.trim();
-      let lngRaw = document.getElementById("quickSpotLng").value.trim();
+      const latRaw = document.getElementById("quickSpotLat").value.trim();
+      const lngRaw = document.getElementById("quickSpotLng").value.trim();
       const machineId = document.getElementById("quickSpotMachine").value;
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!title || !currentList) return;
@@ -832,8 +1029,10 @@
         lat: Number.isNaN(lat) ? null : lat,
         lng: Number.isNaN(lng) ? null : lng,
         machineId,
+        machineName: getMachineName(machineId),
         done: false,
-        completedAt: null
+        completedAt: null,
+        completedMachineName: null
       });
 
       document.getElementById("quickSpotTitle").value = "";
@@ -875,8 +1074,10 @@
         lat,
         lng,
         machineId,
+        machineName: getMachineName(machineId),
         done: false,
-        completedAt: null
+        completedAt: null,
+        completedMachineName: null
       });
 
       state.activeListId = listId;
@@ -898,7 +1099,9 @@
     document.getElementById("addMachineBtn").addEventListener("click", () => {
       const name = document.getElementById("newMachineName").value.trim();
       if (!name) return;
-      state.machines.push({ id: "m-" + Date.now(), name });
+      const id = "m-" + Date.now();
+      state.machines.push({ id, name });
+      state.activeMachineId = id;
       document.getElementById("newMachineName").value = "";
       render();
     });
