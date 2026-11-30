@@ -15,7 +15,7 @@
       --accent: #38bdf8;
       --success: #22c55e;
       --success-bg: rgba(34, 197, 94, 0.14);
-      --next-bg: rgba(56, 189, 94, 0.12);
+      --next-bg: rgba(56, 189, 248, 0.12);
       --urgent: #ef4444;
       --urgent-bg: rgba(239, 68, 68, 0.16);
       --warn: #f59e0b;
@@ -153,6 +153,20 @@
       font-weight: 600;
     }
 
+    button.mini-btn {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
     button.check-btn {
       background: var(--success);
       color: #052e16;
@@ -267,6 +281,12 @@
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 13px;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .progress-row {
@@ -461,6 +481,43 @@
         </div>
 
         <div class="card">
+          <h2 id="manualShiftHeading">Handvirk tímaskráning / Leiðrétta tíma</h2>
+          <div class="stack">
+            <div class="meta" style="margin-bottom:0;">
+              T.d. ef síminn kláraðist, unnið var upp á verkstæði eða þú þarft að laga skráðan tíma.
+            </div>
+            <input id="manualDateInput" type="date" />
+            <div class="two-col">
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Frá tíma</div>
+                <input id="manualStartTime" type="time" />
+              </div>
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Til tíma</div>
+                <input id="manualEndTime" type="time" />
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Eða beint (klst.)</div>
+                <input id="manualHoursPart" type="number" min="0" step="1" placeholder="Klst. (t.d. 3)" inputmode="numeric" />
+              </div>
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Mínútur</div>
+                <input id="manualMinutesPart" type="number" min="0" max="59" step="1" placeholder="Mín. (t.d. 30)" inputmode="numeric" />
+              </div>
+            </div>
+            <select id="manualMachineSelect"></select>
+            <input id="manualNoteInput" placeholder="Athugasemd (t.d. Sími dó á vakt, Verkstæði)" />
+            <div class="two-col">
+              <button id="saveManualShiftBtn" type="button" class="action-btn">Vista tímafærslu</button>
+              <button id="cancelManualEditBtn" type="button" class="action-btn secondary-btn hidden">Hætta við breytingu</button>
+            </div>
+            <div id="manualShiftStatus" class="status-note"></div>
+          </div>
+        </div>
+
+        <div class="card">
           <h2>Vinnutímar &amp; tímasaga</h2>
           <div class="stack">
             <div class="three-col">
@@ -520,6 +577,15 @@
             <button id="addWorkerBtn" type="button" class="action-btn">Bjóða verktaka í fyrirtækið</button>
             <div id="inviteStatus" class="status-note"></div>
             <div id="groupList" class="stack"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Skoða verklista í rauntíma (búið &amp; eftir)</h2>
+          <div class="stack">
+            <select id="inspectListSelect"></select>
+            <div id="inspectListSummary" class="shift-log-item"></div>
+            <div id="inspectListTasks" class="stack"></div>
           </div>
         </div>
 
@@ -594,7 +660,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v12";
+    const STORAGE_KEY = "klukka_verklistar_v13";
 
     const defaultState = {
       session: null,
@@ -636,6 +702,8 @@
     let selectedMgrWorkerId = "";
     let selectedMgrDate = toLocalDateInputValue(new Date());
     let selectedMgrMode = "month";
+    let selectedInspectListId = "";
+    let editingLogId = null;
 
     function loadState() {
       try {
@@ -669,6 +737,19 @@
       const month = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${year}-${month}-${day}`;
+    }
+
+    function toTimeInputValue(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "08:00";
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function combineDateAndTime(dateStr, timeStr) {
+      const [y, m, d] = (dateStr || "").split("-").map(Number);
+      const [hh, mm] = (timeStr || "08:00").split(":").map(Number);
+      if ([y, m, d, hh, mm].some(Number.isNaN)) return null;
+      return new Date(y, m - 1, d, hh, mm, 0, 0);
     }
 
     function parseDateInput(dateStr) {
@@ -729,8 +810,10 @@
             end: e,
             startedAt: log.startedAt,
             endedAt: log.endedAt || new Date(e).toISOString(),
+            machineId: log.machineId,
             machineName: log.machineName,
             listTitle: log.listTitle,
+            note: log.note || "",
             durationMs: e - s,
             isActive: false
           });
@@ -747,8 +830,10 @@
             end: e,
             startedAt: state.activeShift.startedAt,
             endedAt: null,
+            machineId: state.activeShift.machineId,
             machineName: state.activeShift.machineName,
             listTitle: state.activeShift.listTitle,
+            note: "",
             durationMs: e - s,
             isActive: true
           });
@@ -887,6 +972,51 @@
       return state.lists.filter(l => l.assigneeId === worker.id);
     }
 
+    function resetManualForm() {
+      editingLogId = null;
+      document.getElementById("manualShiftHeading").textContent = "Handvirk tímaskráning / Leiðrétta tíma";
+      document.getElementById("saveManualShiftBtn").textContent = "Vista tímafærslu";
+      document.getElementById("cancelManualEditBtn").classList.add("hidden");
+      document.getElementById("manualDateInput").value = toLocalDateInputValue(new Date());
+      document.getElementById("manualStartTime").value = "08:00";
+      document.getElementById("manualEndTime").value = "10:00";
+      document.getElementById("manualHoursPart").value = "";
+      document.getElementById("manualMinutesPart").value = "";
+      document.getElementById("manualNoteInput").value = "";
+    }
+
+    window.startEditShiftLog = function(logId) {
+      const log = state.shiftLogs.find(item => item.id === logId);
+      if (!log) return;
+      editingLogId = log.id;
+      document.getElementById("manualShiftHeading").textContent = "Breyta tímafærslu";
+      document.getElementById("saveManualShiftBtn").textContent = "Uppfæra tíma";
+      document.getElementById("cancelManualEditBtn").classList.remove("hidden");
+      document.getElementById("manualDateInput").value = toLocalDateInputValue(new Date(log.startedAt));
+      document.getElementById("manualStartTime").value = toTimeInputValue(log.startedAt);
+      document.getElementById("manualEndTime").value = log.endedAt ? toTimeInputValue(log.endedAt) : "";
+      const totalMins = Math.max(0, Math.round((Number(log.durationMs) || 0) / 60000));
+      document.getElementById("manualHoursPart").value = String(Math.floor(totalMins / 60));
+      document.getElementById("manualMinutesPart").value = String(totalMins % 60);
+      if (log.machineId && state.machines.some(m => m.id === log.machineId)) {
+        document.getElementById("manualMachineSelect").value = log.machineId;
+      }
+      document.getElementById("manualNoteInput").value = log.note || "";
+      document.getElementById("manualShiftStatus").textContent = "Breytir völdu vaktfærslu.";
+      document.getElementById("manualShiftHeading").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.deleteShiftLog = function(logId) {
+      const idx = state.shiftLogs.findIndex(item => item.id === logId);
+      if (idx === -1) return;
+      state.shiftLogs.splice(idx, 1);
+      if (editingLogId === logId) {
+        resetManualForm();
+      }
+      document.getElementById("manualShiftStatus").textContent = "Tímafærsla fjarlægð.";
+      render();
+    };
+
     function updateShiftDisplay() {
       const banner = document.getElementById("shiftBanner");
       const statusEl = document.getElementById("shiftStatusLabel");
@@ -957,9 +1087,81 @@
           <strong>${item.machineName}</strong> • ${formatDurationMs(item.durationMs)}
           <div class="meta" style="margin-bottom:0;">
             ${formatShortDate(item.start)} • ${item.listTitle} • ${formatTime(item.startedAt)} – ${item.isActive ? "Í gangi" : formatTime(item.endedAt)}
+            ${item.note ? `<br/>Ath.: ${item.note}` : ""}
           </div>
+          ${item.isActive ? "" : `
+            <div class="log-actions">
+              <button type="button" class="action-btn secondary-btn mini-btn" onclick="startEditShiftLog('${item.id}')">Breyta</button>
+              <button type="button" class="action-btn mini-btn danger-btn" onclick="deleteShiftLog('${item.id}')">Eyða</button>
+            </div>
+          `}
         `;
         shiftHistoryEl.appendChild(div);
+      });
+    }
+
+    function renderManagerListInspector(allMgrLists) {
+      const selectEl = document.getElementById("inspectListSelect");
+      const summaryEl = document.getElementById("inspectListSummary");
+      const tasksEl = document.getElementById("inspectListTasks");
+
+      selectEl.innerHTML = "";
+      tasksEl.innerHTML = "";
+
+      if (!allMgrLists || allMgrLists.length === 0) {
+        summaryEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Enginn verklisti til að skoða enn.</div>`;
+        return;
+      }
+
+      if (!allMgrLists.some(l => l.id === selectedInspectListId)) {
+        selectedInspectListId = allMgrLists[0].id;
+      }
+
+      allMgrLists.forEach(l => {
+        const w = getWorker(l.assigneeId);
+        const doneCount = l.tasks.filter(t => t.done).length;
+        selectEl.add(new Option(`${l.title} (${w ? w.name : "Óúthlutað"}) • ${doneCount}/${l.tasks.length} búið`, l.id));
+      });
+      selectEl.value = selectedInspectListId;
+
+      const list = allMgrLists.find(l => l.id === selectedInspectListId) || allMgrLists[0];
+      const assignee = getWorker(list.assigneeId);
+      const doneTasks = list.tasks.filter(t => t.done);
+      const pendingTasks = orderedTasks(list.tasks).filter(t => !t.done);
+      const urgentLeft = pendingTasks.filter(t => isPriority(t)).length;
+
+      summaryEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <strong>${list.title}</strong>
+          <span style="font-weight:800; color:#86efac;">${doneTasks.length} búið • ${pendingTasks.length} eftir</span>
+        </div>
+        <div class="meta" style="margin-bottom:0; margin-top:4px;">
+          Verktaki: ${assignee ? `${assignee.name} (${assignee.email})` : "Óúthlutað"} • Forgangsverk eftir: ${urgentLeft}
+        </div>
+      `;
+
+      const sorted = orderedTasks(list.tasks);
+      if (sorted.length === 0) {
+        tasksEl.innerHTML = `<div class="meta" style="margin-bottom:0;">Engin verkefni á þessum lista enn.</div>`;
+        return;
+      }
+
+      sorted.forEach((task, idx) => {
+        const div = document.createElement("div");
+        div.className = `check-item ${task.done ? "done" : ""}`;
+        div.style.marginBottom = "0";
+        div.innerHTML = `
+          <div class="check-header">
+            <div class="check-title">${task.done ? "✓ Búið: " : "○ Eftir: "}${idx + 1}. ${task.title}</div>
+            ${isPriority(task) ? `<span class="prio-badge">Forgangur</span>` : ""}
+          </div>
+          <div class="meta" style="margin-bottom:0;">
+            ${task.address ? `Staður: ${task.address} • ` : ""}
+            Vél: ${task.done && task.completedMachineName ? task.completedMachineName : getMachineName(task.machineId, task.machineName)}
+            ${task.done ? `<span class="done-time"> • Úttékkað ${formatTime(task.completedAt)}</span>` : ""}
+          </div>
+        `;
+        tasksEl.appendChild(div);
       });
     }
 
@@ -1021,6 +1223,7 @@
             <strong>${formatShortDate(item.start)}</strong> • ${formatDurationMs(item.durationMs)} • <strong>${formatIsk(linePay)}</strong>
             <div class="meta" style="margin-bottom:0;">
               ${item.machineName} • ${item.listTitle} • ${formatTime(item.startedAt)} – ${item.isActive ? "Í gangi" : formatTime(item.endedAt)}
+              ${item.note ? `<br/>Ath.: ${item.note}` : ""}
             </div>
           `;
           logsBox.appendChild(row);
@@ -1126,6 +1329,7 @@
           });
         }
 
+        renderManagerListInspector(accessibleLists);
         renderManagerPayrollReview(myWorkers);
 
         const machineChips = document.getElementById("machineChips");
@@ -1210,10 +1414,12 @@
       const activeListSelect = document.getElementById("activeListSelect");
       const activeMachineSelect = document.getElementById("activeMachineSelect");
       const quickSpotMachine = document.getElementById("quickSpotMachine");
+      const manualMachineSelect = document.getElementById("manualMachineSelect");
 
       activeListSelect.innerHTML = "";
       activeMachineSelect.innerHTML = "";
       quickSpotMachine.innerHTML = "";
+      manualMachineSelect.innerHTML = "";
 
       accessibleLists.forEach(l => {
         activeListSelect.add(new Option(l.title, l.id));
@@ -1225,9 +1431,13 @@
       state.machines.forEach(m => {
         activeMachineSelect.add(new Option(`Vél á vakt: ${m.name}`, m.id));
         quickSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
+        manualMachineSelect.add(new Option(`Vél: ${m.name}`, m.id));
       });
       activeMachineSelect.value = state.activeMachineId;
       quickSpotMachine.value = state.activeMachineId;
+      if (!editingLogId) {
+        manualMachineSelect.value = state.activeMachineId;
+      }
 
       updateShiftDisplay();
       renderWorkerHoursColumn();
@@ -1318,6 +1528,85 @@
         checklistItems.appendChild(div);
       });
     }
+
+    document.getElementById("saveManualShiftBtn").addEventListener("click", () => {
+      if (!state.session || state.session.role !== "worker") return;
+      const statusEl = document.getElementById("manualShiftStatus");
+      const dateStr = document.getElementById("manualDateInput").value || toLocalDateInputValue(new Date());
+      const startTimeStr = document.getElementById("manualStartTime").value;
+      const endTimeStr = document.getElementById("manualEndTime").value;
+      const hrsVal = document.getElementById("manualHoursPart").value.trim();
+      const minsVal = document.getElementById("manualMinutesPart").value.trim();
+      const machineId = document.getElementById("manualMachineSelect").value || state.activeMachineId;
+      const note = document.getElementById("manualNoteInput").value.trim();
+      const currentList = state.lists.find(l => l.id === state.activeListId);
+
+      let startDate = combineDateAndTime(dateStr, startTimeStr || "08:00");
+      if (!startDate) startDate = new Date();
+      let endDate = null;
+      let durationMs = 0;
+
+      if (hrsVal !== "" || minsVal !== "") {
+        const h = Math.max(0, Number(hrsVal) || 0);
+        const m = Math.max(0, Math.min(59, Number(minsVal) || 0));
+        durationMs = (h * 60 + m) * 60000;
+        if (durationMs <= 0) {
+          statusEl.textContent = "Sláðu inn lengd meiri en 0 mínútur.";
+          return;
+        }
+        endDate = new Date(startDate.getTime() + durationMs);
+      } else {
+        if (!startTimeStr || !endTimeStr) {
+          statusEl.textContent = "Sláðu inn frá/til tíma eða klukkustundir og mínútur.";
+          return;
+        }
+        endDate = combineDateAndTime(dateStr, endTimeStr);
+        if (!endDate || endDate.getTime() <= startDate.getTime()) {
+          endDate = new Date(endDate.getTime() + 24 * 60 * 60 * 1000);
+        }
+        durationMs = endDate.getTime() - startDate.getTime();
+      }
+
+      const payload = {
+        workerEmail: normalizeEmail(state.session.email),
+        machineId,
+        machineName: getMachineName(machineId),
+        listTitle: currentList ? currentList.title : "Handvirk skráning",
+        startedAt: startDate.toISOString(),
+        endedAt: endDate.toISOString(),
+        durationMs,
+        durationText: formatDurationMs(durationMs),
+        note
+      };
+
+      if (editingLogId) {
+        const existing = state.shiftLogs.find(i => i.id === editingLogId);
+        if (existing) {
+          Object.assign(existing, payload);
+        }
+        statusEl.textContent = "Tímafærsla uppfærð.";
+        resetManualForm();
+      } else {
+        state.shiftLogs.unshift({
+          id: "sh-man-" + Date.now(),
+          ...payload
+        });
+        statusEl.textContent = `Handvirkur tími vistaður (${formatDurationMs(durationMs)}).`;
+        resetManualForm();
+      }
+
+      render();
+    });
+
+    document.getElementById("cancelManualEditBtn").addEventListener("click", () => {
+      resetManualForm();
+      document.getElementById("manualShiftStatus").textContent = "";
+    });
+
+    document.getElementById("inspectListSelect").addEventListener("change", e => {
+      selectedInspectListId = e.target.value;
+      render();
+    });
 
     document.getElementById("payrollWorkerSelect").addEventListener("change", e => {
       selectedMgrWorkerId = e.target.value;
@@ -1411,6 +1700,7 @@
         }
         state.session = { role: "worker", email: worker.email, name: worker.name };
         statusEl.textContent = "";
+        resetManualForm();
         render();
         return;
       }
@@ -1432,6 +1722,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
+      editingLogId = null;
       state.session = null;
       render();
     });
@@ -1497,7 +1788,8 @@
         startedAt: state.activeShift.startedAt,
         endedAt,
         durationMs,
-        durationText: formatDurationMs(durationMs)
+        durationText: formatDurationMs(durationMs),
+        note: ""
       });
       state.activeShift = null;
       render();
@@ -1614,6 +1906,7 @@
 
     document.getElementById("managerTargetListSelect").addEventListener("change", e => {
       state.activeListId = e.target.value;
+      selectedInspectListId = e.target.value;
       render();
     });
 
@@ -1702,6 +1995,7 @@
       });
 
       state.activeListId = listId;
+      selectedInspectListId = listId;
       document.getElementById("managerSpotTitle").value = "";
       document.getElementById("managerSpotAddress").value = "";
       document.getElementById("managerSpotPriority").checked = false;
@@ -1778,10 +2072,12 @@
         tasks: []
       });
       state.activeListId = id;
+      selectedInspectListId = id;
       document.getElementById("listTitle").value = "";
       render();
     });
 
+    resetManualForm();
     render();
   </script>
 </body>
