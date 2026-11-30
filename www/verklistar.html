@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Klukka — Verklistar &amp; Staðsetningar</title>
+  <title>Klukka — Verklistar &amp; Forgangur</title>
   <style>
     :root {
       --bg: #090d16;
@@ -16,6 +16,8 @@
       --success: #22c55e;
       --success-bg: rgba(34, 197, 94, 0.14);
       --next-bg: rgba(56, 189, 248, 0.12);
+      --urgent: #ef4444;
+      --urgent-bg: rgba(239, 68, 68, 0.16);
     }
 
     * {
@@ -131,6 +133,29 @@
       justify-content: flex-start;
     }
 
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      accent-color: var(--urgent);
+      cursor: pointer;
+    }
+
     button.action-btn {
       background: var(--accent);
       color: #06131e;
@@ -181,7 +206,7 @@
     .next-place {
       font-size: 21px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .meta {
@@ -204,10 +229,29 @@
       opacity: 0.85;
     }
 
+    .check-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .check-title {
       font-size: 17px;
       font-weight: 700;
-      margin-bottom: 4px;
+    }
+
+    .prio-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: var(--urgent-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
 
     .done-time {
@@ -279,6 +323,10 @@
           <div class="stack" style="margin-top:12px;">
             <input id="quickSpotTitle" placeholder="Heiti staðar (t.d. Skólaplan)" />
             <input id="quickSpotAddress" placeholder="Heimilisfang eða svæði (t.d. Hafnarstræti 12)" />
+            <label class="check-row">
+              <input id="quickSpotPriority" type="checkbox" />
+              <span>Forgangur (fer fremst)</span>
+            </label>
             <div class="two-col">
               <input id="quickSpotLat" placeholder="Breiddargráða (lat)" inputmode="decimal" />
               <input id="quickSpotLng" placeholder="Lengdargráða (lng)" inputmode="decimal" />
@@ -323,11 +371,26 @@
           <button id="createListBtn" type="button" class="action-btn">Stofna verklista</button>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Setja inn verkefni (verkstjóri)</h2>
+        <div class="stack">
+          <select id="managerTargetListSelect"></select>
+          <input id="managerSpotTitle" placeholder="Staður / verkefni (t.d. Heilsugæsluplan)" />
+          <input id="managerSpotAddress" placeholder="Heimilisfang / götuheiti" />
+          <label class="check-row">
+            <input id="managerSpotPriority" type="checkbox" />
+            <span>Forgangur (fer fremst)</span>
+          </label>
+          <select id="managerSpotMachine"></select>
+          <button id="managerAddSpotBtn" type="button" class="action-btn">Setja inn verkefni</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v3";
+    const STORAGE_KEY = "klukka_verklistar_v6";
 
     const defaultState = {
       view: "checklist",
@@ -347,9 +410,9 @@
           title: "Snjómokstur — Lúkas",
           assigneeId: "w-lukas",
           tasks: [
-            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
+            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
           ]
         }
       ]
@@ -383,6 +446,10 @@
       return state.workers.find(w => w.id === id);
     }
 
+    function isPriority(task) {
+      return Boolean(task.priority);
+    }
+
     function hasCoords(task) {
       return typeof task.lat === "number" && !Number.isNaN(task.lat) &&
              typeof task.lng === "number" && !Number.isNaN(task.lng);
@@ -407,7 +474,11 @@
     }
 
     function orderedTasks(tasks) {
-      return [...tasks.filter(t => !t.done), ...tasks.filter(t => t.done)];
+      const pending = [...tasks.filter(t => !t.done)].sort(
+        (a, b) => (isPriority(b) ? 1 : 0) - (isPriority(a) ? 1 : 0)
+      );
+      const done = tasks.filter(t => t.done);
+      return [...pending, ...done];
     }
 
     function setStatus(msg) {
@@ -450,19 +521,26 @@
       const activeListSelect = document.getElementById("activeListSelect");
       const listAssigneeSelect = document.getElementById("listAssigneeSelect");
       const quickSpotMachine = document.getElementById("quickSpotMachine");
+      const managerTargetListSelect = document.getElementById("managerTargetListSelect");
+      const managerSpotMachine = document.getElementById("managerSpotMachine");
 
       activeListSelect.innerHTML = "";
       listAssigneeSelect.innerHTML = "";
       quickSpotMachine.innerHTML = "";
+      managerTargetListSelect.innerHTML = "";
+      managerSpotMachine.innerHTML = "";
 
       state.lists.forEach(l => {
         const w = getWorker(l.assigneeId);
-        activeListSelect.add(new Option(`${l.title}${w ? ` (${w.name})` : ""}`, l.id));
+        const label = `${l.title}${w ? ` (${w.name})` : ""}`;
+        activeListSelect.add(new Option(label, l.id));
+        managerTargetListSelect.add(new Option(label, l.id));
       });
       if (!state.lists.some(l => l.id === state.activeListId) && state.lists[0]) {
         state.activeListId = state.lists[0].id;
       }
       activeListSelect.value = state.activeListId;
+      managerTargetListSelect.value = state.activeListId;
 
       state.workers.forEach(w => {
         listAssigneeSelect.add(new Option(`${w.name} — ${w.duty}`, w.id));
@@ -470,6 +548,7 @@
 
       state.machines.forEach(m => {
         quickSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
+        managerSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
       });
 
       const groupChips = document.getElementById("groupChips");
@@ -513,7 +592,10 @@
         const hasLocation = Boolean(nextTask.address || hasCoords(nextTask));
         nextSpotBox.innerHTML = `
           <div class="next-box">
-            <div class="next-tag">Næsti staður á tékklista</div>
+            <div class="check-header">
+              <div class="next-tag">Næsti staður á tékklista</div>
+              ${isPriority(nextTask) ? `<span class="prio-badge">Forgangur</span>` : ""}
+            </div>
             <div class="next-place">${nextTask.title}</div>
             <div class="meta">
               ${nextTask.address ? `Staðsetning: ${nextTask.address} • ` : ""}
@@ -542,7 +624,10 @@
         const div = document.createElement("div");
         div.className = `check-item ${task.done ? "done" : ""}`;
         div.innerHTML = `
-          <div class="check-title">${task.done ? "✓ " : ""}${index + 1}. ${task.title}</div>
+          <div class="check-header">
+            <div class="check-title">${task.done ? "✓ " : ""}${index + 1}. ${task.title}</div>
+            ${isPriority(task) ? `<span class="prio-badge">Forgangur</span>` : ""}
+          </div>
           <div class="meta">
             ${task.address ? `Staðsetning: ${task.address} • ` : ""}
             ${hasCoords(task) ? `(${task.lat}, ${task.lng}) • ` : ""}
@@ -586,35 +671,36 @@
       if (!currentList) return;
 
       const doneTasks = currentList.tasks.filter(t => t.done);
-      const pending = [...currentList.tasks.filter(t => !t.done)];
+      const pending = currentList.tasks.filter(t => !t.done);
 
       if (pending.length < 2 || !pending.every(hasCoords)) {
         setStatus("Þarf GPS-hnit (lat/lng) á óloknum stöðum til að raða eftir nálægð.");
         return;
       }
 
-      let current = state.currentCoords || { lat: pending[0].lat, lng: pending[0].lng };
       const reordered = [];
+      let current = state.currentCoords || { lat: pending[0].lat, lng: pending[0].lng };
 
-      while (pending.length > 0) {
-        let bestIndex = 0;
-        let bestDist = Infinity;
-
-        for (let i = 0; i < pending.length; i++) {
-          const d = distanceKm(current, { lat: pending[i].lat, lng: pending[i].lng });
-          if (d < bestDist) {
-            bestDist = d;
-            bestIndex = i;
+      [true, false].forEach(prioFlag => {
+        const pool = [...pending.filter(t => isPriority(t) === prioFlag)];
+        while (pool.length > 0) {
+          let bestIndex = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < pool.length; i++) {
+            const d = distanceKm(current, { lat: pool[i].lat, lng: pool[i].lng });
+            if (d < bestDist) {
+              bestDist = d;
+              bestIndex = i;
+            }
           }
+          const [next] = pool.splice(bestIndex, 1);
+          reordered.push(next);
+          current = { lat: next.lat, lng: next.lng };
         }
-
-        const [next] = pending.splice(bestIndex, 1);
-        reordered.push(next);
-        current = { lat: next.lat, lng: next.lng };
-      }
+      });
 
       currentList.tasks = [...reordered, ...doneTasks];
-      setStatus("Óloknum stöðum raðað eftir nálægð.");
+      setStatus("Óloknum stöðum raðað (forgangsverk fremst).");
       render();
     });
 
@@ -633,9 +719,15 @@
       render();
     });
 
+    document.getElementById("managerTargetListSelect").addEventListener("change", e => {
+      state.activeListId = e.target.value;
+      render();
+    });
+
     document.getElementById("quickAddSpotBtn").addEventListener("click", () => {
       const title = document.getElementById("quickSpotTitle").value.trim();
       const address = document.getElementById("quickSpotAddress").value.trim();
+      const priority = document.getElementById("quickSpotPriority").checked;
       const latRaw = document.getElementById("quickSpotLat").value.trim();
       const lngRaw = document.getElementById("quickSpotLng").value.trim();
       const machineId = document.getElementById("quickSpotMachine").value;
@@ -649,6 +741,7 @@
         id: "t-" + Date.now(),
         title,
         address,
+        priority,
         lat: Number.isNaN(lat) ? null : lat,
         lng: Number.isNaN(lng) ? null : lng,
         machineId,
@@ -658,8 +751,37 @@
 
       document.getElementById("quickSpotTitle").value = "";
       document.getElementById("quickSpotAddress").value = "";
+      document.getElementById("quickSpotPriority").checked = false;
       document.getElementById("quickSpotLat").value = "";
       document.getElementById("quickSpotLng").value = "";
+      render();
+    });
+
+    document.getElementById("managerAddSpotBtn").addEventListener("click", () => {
+      const listId = document.getElementById("managerTargetListSelect").value;
+      const title = document.getElementById("managerSpotTitle").value.trim();
+      const address = document.getElementById("managerSpotAddress").value.trim();
+      const priority = document.getElementById("managerSpotPriority").checked;
+      const machineId = document.getElementById("managerSpotMachine").value;
+      const targetList = state.lists.find(l => l.id === listId);
+      if (!title || !targetList) return;
+
+      targetList.tasks.push({
+        id: "t-" + Date.now(),
+        title,
+        address,
+        priority,
+        lat: null,
+        lng: null,
+        machineId,
+        done: false,
+        completedAt: null
+      });
+
+      state.activeListId = listId;
+      document.getElementById("managerSpotTitle").value = "";
+      document.getElementById("managerSpotAddress").value = "";
+      document.getElementById("managerSpotPriority").checked = false;
       render();
     });
 
