@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Klukka — Tímaskráning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    input, select, button {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+
+  <!-- INNSKRÁNING / NÝSKRÁNING -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-100">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 sm:p-8">
+      <div class="flex items-center gap-3.5 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-2xl shadow-md shadow-indigo-600/25">K</div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Klukka</h1>
+          <p class="text-sm text-slate-500">Tímaskráning í vasanum</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 mb-6 bg-slate-100 p-1.5 rounded-2xl">
+        <button type="button" id="tab-login" class="py-2.5 text-sm font-semibold rounded-xl bg-white shadow-sm text-slate-900 transition">Innskráning</button>
+        <button type="button" id="tab-signup" class="py-2.5 text-sm font-semibold rounded-xl text-slate-600 transition">Nýskráning</button>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div id="name-field" class="hidden">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fullt nafn</label>
+          <input id="auth-name" type="text" placeholder="Jón Jónsson" class="w-full px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Netfang</label>
+          <input id="auth-email" type="email" required placeholder="nafn@netfang.is" class="w-full px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Lykilorð</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="auth-error" class="text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 hidden"></p>
+        <p id="auth-info" class="text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 hidden"></p>
+        <button type="submit" id="auth-submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-base shadow-md shadow-indigo-600/20 transition">Skrá inn</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AÐALVIÐMÓT APPSINS -->
+  <div id="app-screen" class="hidden pb-20">
+    <header class="bg-slate-900 text-white sticky top-0 z-20 shadow-md">
+      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500 text-white flex items-center justify-center font-bold shrink-0">K</div>
+          <div class="flex items-center gap-2 truncate">
+            <span class="font-bold text-lg tracking-tight">Klukka</span>
+            <span id="role-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 shrink-0"></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="user-display" class="text-sm text-slate-300 hidden sm:inline truncate max-w-[160px]"></span>
+          <button type="button" id="logout-btn" class="text-xs sm:text-sm font-medium text-slate-200 hover:text-white px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 transition">Útskrá</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- VERKTAKAVIÐMÓT -->
+      <section id="contractor-view" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Skrá tíma</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Fylltu inn dagvinnu, yfirvinnu eða hvort tveggja</p>
+            </div>
+            <span id="save-toast" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Vistað</span>
+          </div>
+
+          <form id="entry-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Verkefni</label>
+              <select id="entry-project" required class="w-full px-4 py-3.5 text-base font-medium rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-sm font-semibold text-slate-700">Dagsetning</label>
+                <div class="flex gap-1.5">
+                  <button type="button" id="btn-today" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Í dag</button>
+                  <button type="button" id="btn-yesterday" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Í gær</button>
+                </div>
+              </div>
+              <input id="entry-date" type="date" required class="w-full px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <!-- DAGVINNA OG YFIRVINNA Á SAMA STAÐ OG KLUKKUSTUNDIR -->
+            <div class="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-800">Klukkustundir</span>
+                <button type="button" id="btn-clear-hours" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Hreinsa</button>
+              </div>
+
+              <!-- Dagvinna -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label for="hours-dagvinna" class="text-sm font-semibold text-slate-800">Dagvinna</label>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-target="hours-dagvinna" data-add="-1" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:border-red-300 text-red-700">-1</button>
+                    <button type="button" data-target="hours-dagvinna" data-add="-0.5" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:border-red-300 text-red-700">-0.5</button>
+                    <button type="button" data-target="hours-dagvinna" data-add="0.5" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-slate-700">+0.5</button>
+                    <button type="button" data-target="hours-dagvinna" data-add="1" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-slate-700">+1</button>
+                    <button type="button" data-target="hours-dagvinna" data-set="8" class="set-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">8 klst</button>
+                  </div>
+                </div>
+                <input id="hours-dagvinna" type="number" step="0.25" min="0" max="24" placeholder="T.d. 5" class="w-full px-4 py-3 text-lg font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <!-- Yfirvinna fyrir neðan dagvinnu -->
+              <div class="pt-3 border-t border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label for="hours-yfirvinna" class="text-sm font-semibold text-amber-800">Yfirvinna</label>
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-target="hours-yfirvinna" data-add="-1" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-amber-200 hover:border-red-300 text-red-700">-1</button>
+                    <button type="button" data-target="hours-yfirvinna" data-add="-0.5" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-amber-200 hover:border-red-300 text-red-700">-0.5</button>
+                    <button type="button" data-target="hours-yfirvinna" data-add="0.5" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-amber-200 hover:border-amber-400 text-amber-800">+0.5</button>
+                    <button type="button" data-target="hours-yfirvinna" data-add="1" class="add-btn px-2 py-1 text-xs font-bold rounded-lg bg-white border border-amber-200 hover:border-amber-400 text-amber-800">+1</button>
+                    <button type="button" data-target="hours-yfirvinna" data-add="2" class="add-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100/80 text-amber-900 hover:bg-amber-200/70">+2 klst</button>
+                  </div>
+                </div>
+                <input id="hours-yfirvinna" type="number" step="0.25" min="0" max="24" placeholder="T.d. 2" class="w-full px-4 py-3 text-lg font-bold rounded-xl border border-amber-300/80 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Stutt lýsing (valfrjálst)</label>
+              <input id="entry-desc" type="text" placeholder="Hvað var gert á staðnum..." class="w-full px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <button type="submit" id="save-entry-btn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-600/20 transition">
+              Vista tímaskráningu
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-bold text-slate-900">Mínar skráningar</h2>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span id="contractor-dagvinna" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Dagvinna: 0.00</span>
+              <span id="contractor-yfirvinna" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Yfirvinna: 0.00</span>
+            </div>
+          </div>
+          <div id="contractor-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- VERKSTJÓRAVIÐMÓT -->
+      <section id="manager-view" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900">Sía tímaskráningar</h2>
+            <button type="button" id="reset-filters-btn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Hreinsa síur</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Verkefni</label>
+              <select id="filter-project" class="w-full px-3.5 py-2.5 text-sm font-medium rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Öll verkefni</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vika</label>
+              <select id="filter-week" class="w-full px-3.5 py-2.5 text-sm font-medium rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Allar vikur</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tegund vinnu</label>
+              <select id="filter-type" class="w-full px-3.5 py-2.5 text-sm font-medium rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Dagvinna og yfirvinna</option>
+                <option value="dagvinna">Aðeins dagvinna</option>
+                <option value="yfirvinna">Aðeins yfirvinna</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dagvinna</p>
+            <p id="stat-dagvinna" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0.00 klst</p>
+          </div>
+          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Yfirvinna</p>
+            <p id="stat-yfirvinna" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">0.00 klst</p>
+          </div>
+          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Í bið</p>
+            <p id="stat-pending" class="text-xl sm:text-2xl font-bold text-indigo-600 mt-1">0.00 klst</p>
+          </div>
+          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Útflutningur</p>
+              <p class="text-xs font-medium text-slate-600 mt-1">Samþykkt í síu</p>
+            </div>
+            <button type="button" id="export-btn" class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Sækja CSV</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Nýtt verkefni</h3>
+          <form id="project-form" class="flex flex-col sm:flex-row gap-3">
+            <input id="new-proj-name" type="text" required placeholder="Heiti verkefnis" class="flex-1 px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="new-proj-client" type="text" placeholder="Verkkaupi" class="flex-1 px-4 py-3 text-base rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">Stofna</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-slate-900">Tímaskráningar starfsmanna</h2>
+            <span id="filtered-count" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <div id="manager-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://sbckqkwkzcrvivqbfihj.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNiY2txa3dremNydml2cWJmaWhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTY1NDMsImV4cCI6MjExMTYzMjU0M30.AIeogfqAezwTS5TfIwRb8x3T1LMWEKo0oQhKjj9P2L4';
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentProfile = null;
+    let allEntries = [];
+    let sb = null;
+
+    function formatLocalDate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getISOWeekInfo(dateStr) {
+      if (!dateStr) return { key: 'unknown', label: 'Óþekkt vika', sortValue: 0 };
+      const parts = dateStr.split('-').map(Number);
+      const utcDate = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
+      const dayNum = utcDate.getUTCDay() || 7;
+      utcDate.setUTCDate(utcDate.getUTCDate() + 4 - dayNum);
+      const isoYear = utcDate.getUTCFullYear();
+      const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+      const weekNo = Math.ceil((((utcDate - yearStart) / 86400000) + 1) / 7);
+
+      const monday = new Date(utcDate);
+      monday.setUTCDate(utcDate.getUTCDate() - (utcDate.getUTCDay() || 7) + 1);
+      const sunday = new Date(monday);
+      sunday.setUTCDate(monday.getUTCDate() + 6);
+
+      const fmtShort = (dt) => `${dt.getUTCDate()}.${dt.getUTCMonth() + 1}.`;
+      return {
+        key: `${isoYear}-W${String(weekNo).padStart(2, '0')}`,
+        label: `Vika ${weekNo} (${fmtShort(monday)}–${fmtShort(sunday)} ${isoYear})`,
+        sortValue: isoYear * 100 + weekNo
+      };
+    }
+
+    function applyAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      const nameField = document.getElementById('name-field');
+      const submitBtn = document.getElementById('auth-submit');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const authError = document.getElementById('auth-error');
+      const authInfo = document.getElementById('auth-info');
+
+      if (authError) authError.classList.add('hidden');
+      if (authInfo) authInfo.classList.add('hidden');
+      if (nameField) nameField.classList.toggle('hidden', !isSignup);
+      if (submitBtn) submitBtn.textContent = isSignup ? 'Stofna aðgang' : 'Skrá inn';
+
+      if (tabLogin) {
+        tabLogin.className = !isSignup
+          ? 'py-2.5 text-sm font-semibold rounded-xl bg-white shadow-sm text-slate-900 transition'
+          : 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 transition';
+      }
+      if (tabSignup) {
+        tabSignup.className = isSignup
+          ? 'py-2.5 text-sm font-semibold rounded-xl bg-white shadow-sm text-slate-900 transition'
+          : 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 transition';
+      }
+    }
+
+    function bindUIEvents() {
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      if (tabLogin) tabLogin.addEventListener('click', () => applyAuthMode('login'));
+      if (tabSignup) tabSignup.addEventListener('click', () => applyAuthMode('signup'));
+
+      const entryDate = document.getElementById('entry-date');
+      if (entryDate) entryDate.value = formatLocalDate(0);
+
+      const btnToday = document.getElementById('btn-today');
+      if (btnToday) btnToday.addEventListener('click', () => {
+        if (entryDate) entryDate.value = formatLocalDate(0);
+      });
+
+      const btnYesterday = document.getElementById('btn-yesterday');
+      if (btnYesterday) btnYesterday.addEventListener('click', () => {
+        if (entryDate) entryDate.value = formatLocalDate(-1);
+      });
+
+      const btnClearHours = document.getElementById('btn-clear-hours');
+      if (btnClearHours) btnClearHours.addEventListener('click', () => {
+        const d = document.getElementById('hours-dagvinna');
+        const y = document.getElementById('hours-yfirvinna');
+        if (d) d.value = '';
+        if (y) y.value = '';
+      });
+
+      document.querySelectorAll('.add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          const add = parseFloat(btn.dataset.add) || 0;
+          const cur = parseFloat(target.value) || 0;
+          const next = Math.max(0, Math.min(24, Math.round((cur + add) * 100) / 100));
+          target.value = next === 0 ? '' : next;
+        });
+      });
+
+      document.querySelectorAll('.set-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) target.value = btn.dataset.set;
+        });
+      });
+
+      const filterProject = document.getElementById('filter-project');
+      const filterWeek = document.getElementById('filter-week');
+      const filterType = document.getElementById('filter-type');
+      const resetFilters = document.getElementById('reset-filters-btn');
+
+      if (filterProject) filterProject.addEventListener('change', renderManagerDashboard);
+      if (filterWeek) filterWeek.addEventListener('change', renderManagerDashboard);
+      if (filterType) filterType.addEventListener('change', renderManagerDashboard);
+      if (resetFilters) resetFilters.addEventListener('click', () => {
+        if (filterProject) filterProject.value = 'all';
+        if (filterWeek) filterWeek.value = 'all';
+        if (filterType) filterType.value = 'all';
+        renderManagerDashboard();
+      });
+
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) logoutBtn.addEventListener('click', async () => {
+        if (sb) await sb.auth.signOut();
+        location.reload();
+      });
+
+      const authForm = document.getElementById('auth-form');
+      if (authForm) {
+        authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('auth-error');
+          const infoEl = document.getElementById('auth-info');
+          const submitBtn = document.getElementById('auth-submit');
+          if (errEl) errEl.classList.add('hidden');
+          if (infoEl) infoEl.classList.add('hidden');
+
+          if (!sb) {
+            if (errEl) {
+              errEl.textContent = 'Supabase er ekki tilbúið.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const email = document.getElementById('auth-email').value.trim();
+          const password = document.getElementById('auth-password').value;
+          const fullName = document.getElementById('auth-name').value.trim();
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = authMode === 'login' ? 'Skrái inn...' : 'Stofna aðgang...';
+          }
+
+          try {
+            if (authMode === 'login') {
+              const { data, error } = await sb.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              if (data.session) await initSession();
+            } else {
+              const { data, error } = await sb.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName || email.split('@')[0] } }
+              });
+              if (error) throw error;
+              if (data.session) {
+                await initSession();
+              } else {
+                if (infoEl) {
+                  infoEl.textContent = 'Aðgangur stofnaður! Þú getur nú skráð þig inn.';
+                  infoEl.classList.remove('hidden');
+                }
+                applyAuthMode('login');
+              }
+            }
+          } catch (err) {
+            if (errEl) {
+              errEl.textContent = err.message || 'Villa kom upp við auðkenningu.';
+              errEl.classList.remove('hidden');
+            }
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = authMode === 'login' ? 'Skrá inn' : 'Stofna aðgang';
+            }
+          }
+        });
+      }
+
+      const entryForm = document.getElementById('entry-form');
+      if (entryForm) {
+        entryForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const saveBtn = document.getElementById('save-entry-btn');
+          const toast = document.getElementById('save-toast');
+          const project_id = document.getElementById('entry-project').value;
+          const work_date = document.getElementById('entry-date').value;
+          const dagHours = parseFloat(document.getElementById('hours-dagvinna').value) || 0;
+          const yfirHours = parseFloat(document.getElementById('hours-yfirvinna').value) || 0;
+          const description = document.getElementById('entry-desc').value.trim();
+
+          if (dagHours <= 0 && yfirHours <= 0) {
+            alert('Settu inn klukkustundir í dagvinnu eða yfirvinnu.');
+            return;
+          }
+
+          const rowsToInsert = [];
+          if (dagHours > 0) {
+            rowsToInsert.push({
+              user_id: currentUser.id,
+              project_id,
+              work_date,
+              hours: dagHours,
+              entry_type: 'dagvinna',
+              description
+            });
+          }
+          if (yfirHours > 0) {
+            rowsToInsert.push({
+              user_id: currentUser.id,
+              project_id,
+              work_date,
+              hours: yfirHours,
+              entry_type: 'yfirvinna',
+              description
+            });
+          }
+
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Vista...';
+          }
+
+          const { error } = await sb.from('time_entries').insert(rowsToInsert);
+
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Vista tímaskráningu';
+          }
+
+          if (!error) {
+            document.getElementById('hours-dagvinna').value = '';
+            document.getElementById('hours-yfirvinna').value = '';
+            document.getElementById('entry-desc').value = '';
+            if (toast) {
+              toast.classList.remove('hidden');
+              setTimeout(() => toast.classList.add('hidden'), 2500);
+            }
+            await loadContractorEntries();
+          } else {
+            alert('Villa við vistun: ' + error.message);
+          }
+        });
+      }
+
+      const projectForm = document.getElementById('project-form');
+      if (projectForm) {
+        projectForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('new-proj-name').value.trim();
+          const client_name = document.getElementById('new-proj-client').value.trim();
+          await sb.from('projects').insert({ name, client_name });
+          document.getElementById('new-proj-name').value = '';
+          document.getElementById('new-proj-client').value = '';
+          await loadProjects();
+          alert('Verkefni stofnað!');
+        });
+      }
+
+      const exportBtn = document.getElementById('export-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const approved = getFilteredEntries().filter(i => i.status === 'approved');
+          const rows = [['Starfsmaður', 'Verkefni', 'Tegund', 'Dagsetning', 'Vika', 'Klukkustundir', 'Lýsing']];
+          approved.forEach((i) => {
+            const wk = getISOWeekInfo(i.work_date);
+            rows.push([
+              i.profiles?.full_name || '',
+              i.projects?.name || '',
+              i.entry_type === 'yfirvinna' ? 'Yfirvinna' : 'Dagvinna',
+              i.work_date,
+              wk.label,
+              i.hours,
+              i.description || ''
+            ]);
+          });
+          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'klukka-samthykkt.csv';
+          a.click();
+        });
+      }
+    }
+
+    function renderWorkTypeBadge(entryType) {
+      const isOvertime = entryType === 'yfirvinna';
+      return isOvertime
+        ? '<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">Yfirvinna</span>'
+        : '<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">Dagvinna</span>';
+    }
+
+    async function loadProjects() {
+      const { data } = await sb.from('projects').select('*').eq('active', true).order('name');
+      const list = data || [];
+
+      const select = document.getElementById('entry-project');
+      if (select) {
+        select.innerHTML = list.map(p => `<option value="${p.id}">${p.name}${p.client_name ? ' — ' + p.client_name : ''}</option>`).join('');
+      }
+
+      const filterProj = document.getElementById('filter-project');
+      if (filterProj) {
+        const prevProj = filterProj.value;
+        filterProj.innerHTML = '<option value="all">Öll verkefni</option>' +
+          list.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        if ([...filterProj.options].some(o => o.value === prevProj)) {
+          filterProj.value = prevProj;
+        }
+      }
+    }
+
+    async function loadContractorEntries() {
+      const { data } = await sb
+        .from('time_entries')
+        .select('*, projects(name)')
+        .eq('user_id', currentUser.id)
+        .order('work_date', { ascending: false });
+
+      const entries = data || [];
+      const dagvinnaSum = entries.filter(i => (i.entry_type || 'dagvinna') === 'dagvinna').reduce((s, i) => s + Number(i.hours), 0);
+      const yfirvinnaSum = entries.filter(i => i.entry_type === 'yfirvinna').reduce((s, i) => s + Number(i.hours), 0);
+
+      document.getElementById('contractor-dagvinna').textContent = `Dagvinna: ${dagvinnaSum.toFixed(2)} klst`;
+      document.getElementById('contractor-yfirvinna').textContent = `Yfirvinna: ${yfirvinnaSum.toFixed(2)} klst`;
+
+      const statusLabels = {
+        pending: '<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">Í bið</span>',
+        approved: '<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Samþykkt</span>',
+        rejected: '<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Hafnað</span>'
+      };
+
+      document.getElementById('contractor-list').innerHTML = entries.length ? entries.map(item => {
+        const wk = getISOWeekInfo(item.work_date);
+        return `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slate-900">
+                <span class="truncate">${item.projects?.name || 'Verkefni'}</span>
+                <span class="text-indigo-600">${item.hours} klst</span>
+                ${renderWorkTypeBadge(item.entry_type || 'dagvinna')}
+              </div>
+              <div class="text-xs sm:text-sm text-slate-500 mt-0.5">${item.work_date} · ${wk.label}${item.description ? ' — ' + item.description : ''}</div>
+            </div>
+            <div class="shrink-0">${statusLabels[item.status]}</div>
+          </div>
+        `;
+      }).join('') : '<p class="text-sm text-slate-500 py-4">Engar skráningar komnar enn.</p>';
+    }
+
+    function populateWeekFilter() {
+      const weekSelect = document.getElementById('filter-week');
+      if (!weekSelect) return;
+      const prevWeek = weekSelect.value;
+      const map = new Map();
+
+      allEntries.forEach((item) => {
+        const info = getISOWeekInfo(item.work_date);
+        if (!map.has(info.key)) map.set(info.key, info);
+      });
+
+      const sortedWeeks = [...map.values()].sort((a, b) => b.sortValue - a.sortValue);
+      weekSelect.innerHTML = '<option value="all">Allar vikur</option>' +
+        sortedWeeks.map(w => `<option value="${w.key}">${w.label}</option>`).join('');
+
+      if ([...weekSelect.options].some(o => o.value === prevWeek)) {
+        weekSelect.value = prevWeek;
+      }
+    }
+
+    function getFilteredEntries() {
+      const projVal = document.getElementById('filter-project')?.value || 'all';
+      const weekVal = document.getElementById('filter-week')?.value || 'all';
+      const typeVal = document.getElementById('filter-type')?.value || 'all';
+
+      return allEntries.filter((item) => {
+        const matchProj = projVal === 'all' || item.project_id === projVal;
+        const wk = getISOWeekInfo(item.work_date);
+        const matchWeek = weekVal === 'all' || wk.key === weekVal;
+        const eType = item.entry_type || 'dagvinna';
+        const matchType = typeVal === 'all' || eType === typeVal;
+        return matchProj && matchWeek && matchType;
+      });
+    }
+
+    function renderManagerDashboard() {
+      const filtered = getFilteredEntries();
+      const dagvinna = filtered.filter(i => (i.entry_type || 'dagvinna') === 'dagvinna').reduce((s, i) => s + Number(i.hours), 0);
+      const yfirvinna = filtered.filter(i => i.entry_type === 'yfirvinna').reduce((s, i) => s + Number(i.hours), 0);
+      const pending = filtered.filter(i => i.status === 'pending').reduce((s, i) => s + Number(i.hours), 0);
+
+      document.getElementById('stat-dagvinna').textContent = `${dagvinna.toFixed(2)} klst`;
+      document.getElementById('stat-yfirvinna').textContent = `${yfirvinna.toFixed(2)} klst`;
+      document.getElementById('stat-pending').textContent = `${pending.toFixed(2)} klst`;
+      document.getElementById('filtered-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'færsla' : 'færslur'}`;
+
+      const listEl = document.getElementById('manager-list');
+      listEl.innerHTML = filtered.length ? filtered.map(item => {
+        const wk = getISOWeekInfo(item.work_date);
+        return `
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+                <span>${item.profiles?.full_name || 'Starfsmaður'}</span>
+                <span class="text-indigo-600">${item.hours} klst</span>
+                ${renderWorkTypeBadge(item.entry_type || 'dagvinna')}
+              </div>
+              <div class="text-sm text-slate-600 mt-0.5">${item.projects?.name || 'Verkefni'} · ${item.work_date} (${wk.label})</div>
+              ${item.description ? `<div class="text-sm text-slate-500 mt-0.5">${item.description}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${item.status === 'pending' ? `
+                <button type="button" data-id="${item.id}" data-status="approved" class="status-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Samþykkja</button>
+                <button type="button" data-id="${item.id}" data-status="rejected" class="status-btn px-4 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition">Hafna</button>
+              ` : `
+                <span class="text-xs font-semibold px-3 py-1 rounded-full ${item.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                  ${item.status === 'approved' ? 'Samþykkt' : 'Hafnað'}
+                </span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-sm text-slate-500 py-4">Engar skráningar passa við völdu síuna.</p>';
+
+      listEl.querySelectorAll('.status-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await sb.from('time_entries').update({ status: btn.dataset.status }).eq('id', btn.dataset.id);
+          await loadManagerEntries();
+        });
+      });
+    }
+
+    async function loadManagerEntries() {
+      const { data } = await sb
+        .from('time_entries')
+        .select('*, profiles(full_name), projects(name)')
+        .order('work_date', { ascending: false });
+
+      allEntries = data || [];
+      populateWeekFilter();
+      renderManagerDashboard();
+    }
+
+    async function initSession() {
+      if (!sb) return;
+      try {
+        const { data: { session }, error: sessionError } = await sb.auth.getSession();
+        if (sessionError || !session) {
+          document.getElementById('auth-screen').classList.remove('hidden');
+          document.getElementById('app-screen').classList.add('hidden');
+          return;
+        }
+
+        currentUser = session.user;
+        const { data: profile, error: profileError } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .single();
+
+        if (profileError || !profile) {
+          document.getElementById('auth-screen').classList.remove('hidden');
+          document.getElementById('app-screen').classList.add('hidden');
+          const errEl = document.getElementById('auth-error');
+          if (errEl) {
+            errEl.textContent = 'Prófíll fannst ekki: ' + (profileError?.message || '');
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        currentProfile = profile;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        document.getElementById('user-display').textContent = profile.full_name;
+        document.getElementById('role-badge').textContent = profile.role === 'verkstjori' ? 'Verkstjóri' : 'Verktaki';
+
+        await loadProjects();
+
+        if (profile.role === 'verkstjori') {
+          document.getElementById('manager-view').classList.remove('hidden');
+          document.getElementById('contractor-view').classList.add('hidden');
+          await loadManagerEntries();
+        } else {
+          document.getElementById('contractor-view').classList.remove('hidden');
+          document.getElementById('manager-view').classList.add('hidden');
+          await loadContractorEntries();
+        }
+      } catch (err) {
+        const errEl = document.getElementById('auth-error');
+        if (errEl) {
+          errEl.textContent = err.message || 'Villa við að ræsa lotu.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    bindUIEvents();
+    applyAuthMode('login');
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      initSession();
+    } else {
+      const errEl = document.getElementById('auth-error');
+      if (errEl) {
+        errEl.textContent = 'Ekki tókst að hlaða Supabase-safninu. Athugaðu nettengingu.';
+        errEl.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
