@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Klukka — Verklistar &amp; Forgangur</title>
+  <title>Klukka — Verklistar &amp; Kort</title>
   <style>
     :root {
       --bg: #090d16;
@@ -303,6 +303,10 @@
             <span id="listMetaText"></span>
             <span id="progressCount"></span>
           </div>
+          <select id="mapProviderSelect">
+            <option value="apple">Kort: Apple Maps</option>
+            <option value="google">Kort: Google Maps</option>
+          </select>
           <div class="two-col">
             <button id="gpsCurrentBtn" type="button" class="action-btn secondary-btn">Sækja GPS</button>
             <button id="sortByProximityBtn" type="button" class="action-btn secondary-btn">Raða eftir nálægð</button>
@@ -322,7 +326,8 @@
           <summary style="cursor:pointer; font-weight:700;">+ Bæta við staðsetningu á tékklista</summary>
           <div class="stack" style="margin-top:12px;">
             <input id="quickSpotTitle" placeholder="Heiti staðar (t.d. Skólaplan)" />
-            <input id="quickSpotAddress" placeholder="Heimilisfang eða svæði (t.d. Hafnarstræti 12)" />
+            <input id="quickSpotAddress" placeholder="Heimilisfang (t.d. Hafnarstræti 12, Akureyri)" />
+            <button id="geocodeAddressBtn" type="button" class="action-btn secondary-btn">Finna hnit út frá heimilisfangi</button>
             <label class="check-row">
               <input id="quickSpotPriority" type="checkbox" />
               <span>Forgangur (fer fremst)</span>
@@ -390,10 +395,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "klukka_verklistar_v6";
+    const STORAGE_KEY = "klukka_verklistar_v7";
 
     const defaultState = {
       view: "checklist",
+      mapProvider: "apple",
       activeListId: "list-1",
       currentCoords: null,
       workers: [
@@ -410,9 +416,9 @@
           title: "Snjómokstur — Lúkas",
           assigneeId: "w-lukas",
           tasks: [
-            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
-            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
+            { id: "t-1", title: "Skólaplan", address: "Skólastígur 4, Akureyri", priority: false, lat: 65.6835, lng: -18.0878, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-2", title: "Bílastæði við höfn", address: "Strandgata 20, Akureyri", priority: true, lat: 65.6889, lng: -18.0912, machineId: "m-1", done: false, completedAt: null },
+            { id: "t-3", title: "Heilsugæsluplan", address: "Sjúkrahúsvegur 2, Akureyri", priority: false, lat: 65.6798, lng: -18.1021, machineId: "m-1", done: false, completedAt: null }
           ]
         }
       ]
@@ -470,6 +476,9 @@
       const target = hasCoords(task)
         ? `${task.lat},${task.lng}`
         : encodeURIComponent(task.address || task.title || "");
+      if (state.mapProvider === "google") {
+        return `https://maps.google.com/?q=${target}`;
+      }
       return `https://maps.apple.com/?q=${target}`;
     }
 
@@ -483,6 +492,22 @@
 
     function setStatus(msg) {
       document.getElementById("gpsStatus").textContent = msg;
+    }
+
+    async function geocodeAddress(queryText) {
+      const clean = (queryText || "").trim();
+      if (!clean) return null;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(clean)}`;
+      const res = await fetch(url, {
+        headers: { "Accept": "application/json" }
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      const lat = Number(Number(rows[0].lat).toFixed(6));
+      const lng = Number(Number(rows[0].lon).toFixed(6));
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+      return { lat, lng };
     }
 
     function fetchCurrentPosition(onSuccess) {
@@ -503,7 +528,7 @@
           if (onSuccess) onSuccess(coords);
         },
         () => {
-          setStatus("Ekki tókst að sækja GPS — þú getur líka slegið inn heimilisfang eða hnit.");
+          setStatus("Ekki tókst að sækja GPS — þú getur notað heimilisfang eða hnit.");
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -511,6 +536,8 @@
 
     function render() {
       saveState();
+
+      document.getElementById("mapProviderSelect").value = state.mapProvider;
 
       const isChecklist = state.view === "checklist";
       document.getElementById("tabChecklist").classList.toggle("active", isChecklist);
@@ -655,6 +682,11 @@
       render();
     };
 
+    document.getElementById("mapProviderSelect").addEventListener("change", e => {
+      state.mapProvider = e.target.value;
+      render();
+    });
+
     document.getElementById("gpsCurrentBtn").addEventListener("click", () => {
       fetchCurrentPosition();
     });
@@ -666,15 +698,58 @@
       });
     });
 
-    document.getElementById("sortByProximityBtn").addEventListener("click", () => {
+    document.getElementById("geocodeAddressBtn").addEventListener("click", async () => {
+      const addr = document.getElementById("quickSpotAddress").value.trim() ||
+                   document.getElementById("quickSpotTitle").value.trim();
+      if (!addr) {
+        setStatus("Sláðu inn heimilisfang eða stað til að finna hnit.");
+        return;
+      }
+      setStatus("Fletti upp heimilisfangi...");
+      try {
+        const coords = await geocodeAddress(addr);
+        if (!coords) {
+          setStatus("Fann engin hnit fyrir þetta heimilisfang.");
+          return;
+        }
+        document.getElementById("quickSpotLat").value = coords.lat;
+        document.getElementById("quickSpotLng").value = coords.lng;
+        setStatus(`Hnit fundin: ${coords.lat}, ${coords.lng}`);
+      } catch {
+        setStatus("Villa við uppslátt á heimilisfangi (athugaðu nettengingu).");
+      }
+    });
+
+    document.getElementById("sortByProximityBtn").addEventListener("click", async () => {
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!currentList) return;
 
       const doneTasks = currentList.tasks.filter(t => t.done);
       const pending = currentList.tasks.filter(t => !t.done);
 
-      if (pending.length < 2 || !pending.every(hasCoords)) {
-        setStatus("Þarf GPS-hnit (lat/lng) á óloknum stöðum til að raða eftir nálægð.");
+      if (pending.length < 2) {
+        setStatus("Þarf að minnsta kosti tvo ókláraða staði til að raða eftir nálægð.");
+        return;
+      }
+
+      for (const task of pending) {
+        if (!hasCoords(task) && (task.address || task.title)) {
+          try {
+            const coords = await geocodeAddress(task.address || task.title);
+            if (coords) {
+              task.lat = coords.lat;
+              task.lng = coords.lng;
+            }
+          } catch {
+            // Halda áfram þótt ein uppsláttartilraun bregðist
+          }
+        }
+      }
+
+      if (!pending.every(hasCoords)) {
+        setStatus("Vantar hnit á einhverjum ókláruðum stöðum til að raða eftir nálægð.");
+        saveState();
+        render();
         return;
       }
 
@@ -700,7 +775,7 @@
       });
 
       currentList.tasks = [...reordered, ...doneTasks];
-      setStatus("Óloknum stöðum raðað (forgangsverk fremst).");
+      setStatus("Óloknum stöðum raðað eftir nálægð (forgangsverk fremst).");
       render();
     });
 
@@ -724,18 +799,30 @@
       render();
     });
 
-    document.getElementById("quickAddSpotBtn").addEventListener("click", () => {
+    document.getElementById("quickAddSpotBtn").addEventListener("click", async () => {
       const title = document.getElementById("quickSpotTitle").value.trim();
       const address = document.getElementById("quickSpotAddress").value.trim();
       const priority = document.getElementById("quickSpotPriority").checked;
-      const latRaw = document.getElementById("quickSpotLat").value.trim();
-      const lngRaw = document.getElementById("quickSpotLng").value.trim();
+      let latRaw = document.getElementById("quickSpotLat").value.trim();
+      let lngRaw = document.getElementById("quickSpotLng").value.trim();
       const machineId = document.getElementById("quickSpotMachine").value;
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!title || !currentList) return;
 
-      const lat = latRaw === "" ? null : Number(latRaw);
-      const lng = lngRaw === "" ? null : Number(lngRaw);
+      let lat = latRaw === "" ? null : Number(latRaw);
+      let lng = lngRaw === "" ? null : Number(lngRaw);
+
+      if ((lat === null || Number.isNaN(lat) || lng === null || Number.isNaN(lng)) && (address || title)) {
+        try {
+          const found = await geocodeAddress(address || title);
+          if (found) {
+            lat = found.lat;
+            lng = found.lng;
+          }
+        } catch {
+          // Halda áfram án hita ef uppsláttur tekst ekki
+        }
+      }
 
       currentList.tasks.push({
         id: "t-" + Date.now(),
@@ -757,7 +844,7 @@
       render();
     });
 
-    document.getElementById("managerAddSpotBtn").addEventListener("click", () => {
+    document.getElementById("managerAddSpotBtn").addEventListener("click", async () => {
       const listId = document.getElementById("managerTargetListSelect").value;
       const title = document.getElementById("managerSpotTitle").value.trim();
       const address = document.getElementById("managerSpotAddress").value.trim();
@@ -766,13 +853,27 @@
       const targetList = state.lists.find(l => l.id === listId);
       if (!title || !targetList) return;
 
+      let lat = null;
+      let lng = null;
+      if (address || title) {
+        try {
+          const found = await geocodeAddress(address || title);
+          if (found) {
+            lat = found.lat;
+            lng = found.lng;
+          }
+        } catch {
+          // Halda áfram ef netuppsláttur tekst ekki
+        }
+      }
+
       targetList.tasks.push({
         id: "t-" + Date.now(),
         title,
         address,
         priority,
-        lat: null,
-        lng: null,
+        lat,
+        lng,
         machineId,
         done: false,
         completedAt: null
