@@ -274,6 +274,24 @@
       padding: 12px;
     }
 
+    .pay-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .pay-line:last-child {
+      border-bottom: none;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #86efac;
+    }
+
     .shift-log-item,
     .worker-row {
       background: var(--surface-2);
@@ -482,6 +500,54 @@
         </div>
 
         <div class="card">
+          <h2>Launareiknivél starfsmanns</h2>
+          <div class="stack">
+            <div class="meta" style="margin-bottom:0;">
+              Settu inn kaup og kjör til að reikna áætluð útborguð laun út frá skráðum tímum.
+            </div>
+            <div class="two-col">
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Tímakaup (kr./klst.)</div>
+                <input id="calcHourlyRateInput" type="number" min="0" step="50" placeholder="t.d. 6500" inputmode="numeric" />
+              </div>
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Persónuafsláttur (kr./mán.)</div>
+                <input id="calcTaxCreditInput" type="number" min="0" step="500" placeholder="t.d. 68000" inputmode="numeric" />
+              </div>
+            </div>
+            <div class="three-col">
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Lífeyrissjóður %</div>
+                <input id="calcPensionInput" type="number" min="0" max="20" step="0.5" placeholder="4" inputmode="decimal" />
+              </div>
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Séreign %</div>
+                <input id="calcPrivatePensionInput" type="number" min="0" max="20" step="0.5" placeholder="0" inputmode="decimal" />
+              </div>
+              <div>
+                <div class="meta" style="margin-bottom:4px;">Stéttarfélag %</div>
+                <input id="calcUnionInput" type="number" min="0" max="10" step="0.1" placeholder="0.7" inputmode="decimal" />
+              </div>
+            </div>
+            <div>
+              <div class="meta" style="margin-bottom:4px;">Tímabil fyrir útreikning</div>
+              <select id="calcScopeSelect">
+                <option value="current_month">Þessi mánuður (í dag)</option>
+                <option value="selected_period">Valið tímabil í vinnutímum hér neðar</option>
+                <option value="current_week">Þessi vika</option>
+                <option value="today">Í dag</option>
+              </select>
+            </div>
+            <button id="savePayCalcBtn" type="button" class="action-btn secondary-btn">Vista mínar launastillingar</button>
+            <div id="payCalcStatus" class="status-note"></div>
+            <div id="workerPayCalcBox" class="pay-highlight"></div>
+            <div class="meta" style="margin-bottom:0; font-size:12px;">
+              Áætlun miðast við einfalda þrepaskipta staðgreiðslu eftir lífeyris- og séreignarframlagi. Raunverulegt uppgjör fer eftir skattkorti og kjarasamningi.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
           <h2 id="manualShiftHeading">Handvirk tímaskráning / Leiðrétta tíma</h2>
           <div class="stack">
             <div class="meta" style="margin-bottom:0;">
@@ -672,11 +738,18 @@
       currentCoords: null,
       activeShift: null,
       shiftLogs: [],
+      payPrefs: {
+        pensionPct: 4,
+        privatePensionPct: 0,
+        unionPct: 0.7,
+        taxCreditMonthly: 68000,
+        scope: "current_month"
+      },
       managers: [
         { id: "mgr-1", name: "Verkstjóri", email: "verkstjori@gmail.com", companyName: "Klukka Fyrirtæki" }
       ],
       workers: [
-        { id: "w-1", name: "Verktaki", email: "verktaki@gmail.com", duty: "Mokstur", hourlyRate: 6500, managerEmail: "verkstjori@gmail.com", inviteStatus: "Samþykkt í fyrirtæki" }
+        { id: "w-1", name: "Verktaki", email: "verktaki@gmail.com", duty: "Mokstur", hourlyRate: 6500, pensionPct: 4, privatePensionPct: 0, unionPct: 0.7, taxCreditMonthly: 68000, managerEmail: "verkstjori@gmail.com", inviteStatus: "Samþykkt í fyrirtæki" }
       ],
       machines: [
         { id: "m-1", name: "Traktor 1" },
@@ -709,7 +782,16 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          payPrefs: {
+            ...structuredClone(defaultState).payPrefs,
+            ...(parsed.payPrefs || {})
+          }
+        };
       } catch {
         return structuredClone(defaultState);
       }
@@ -755,7 +837,14 @@
         const cloudUpdated = Date.parse(data.updated_at || 0) || 0;
         const localUpdated = Date.parse((state && state._updatedAt) || 0) || 0;
         if (cloudUpdated >= localUpdated) {
-          state = { ...defaultState, ...data.state };
+          state = {
+            ...structuredClone(defaultState),
+            ...data.state,
+            payPrefs: {
+              ...structuredClone(defaultState).payPrefs,
+              ...(data.state.payPrefs || {})
+            }
+          };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           if (typeof render === "function") render();
         }
@@ -787,6 +876,56 @@
       const hours = Math.max(0, Number(ms) || 0) / 3600000;
       const rate = Math.max(0, Number(hourlyRate) || 0);
       return hours * rate;
+    }
+
+    // Áætluð þrepaskipt staðgreiðsla á mánuði (tekjuskattur + útsvar)
+    function estimateMonthlyTax(taxableMonthly, monthlyTaxCredit) {
+      const base = Math.max(0, Number(taxableMonthly) || 0);
+      const tier1Limit = 450000;
+      const tier2Limit = 1250000;
+      let tax = 0;
+
+      if (base <= tier1Limit) {
+        tax = base * 0.3145;
+      } else if (base <= tier2Limit) {
+        tax = tier1Limit * 0.3145 + (base - tier1Limit) * 0.3795;
+      } else {
+        tax =
+          tier1Limit * 0.3145 +
+          (tier2Limit - tier1Limit) * 0.3795 +
+          (base - tier2Limit) * 0.4625;
+      }
+
+      const credit = Math.max(0, Number(monthlyTaxCredit) || 0);
+      return Math.max(0, tax - credit);
+    }
+
+    function calculateNetEstimate({ ms, hourlyRate, pensionPct, privatePensionPct, unionPct, taxCreditMonthly, periodFactor = 1 }) {
+      const hours = Math.max(0, Number(ms) || 0) / 3600000;
+      const rate = Math.max(0, Number(hourlyRate) || 0);
+      const gross = hours * rate;
+
+      const pensionAmt = gross * (Math.max(0, Number(pensionPct) || 0) / 100);
+      const privatePensionAmt = gross * (Math.max(0, Number(privatePensionPct) || 0) / 100);
+      const unionAmt = gross * (Math.max(0, Number(unionPct) || 0) / 100);
+
+      const taxableIncome = Math.max(0, gross - pensionAmt - privatePensionAmt);
+      const factor = Math.max(0.05, Number(periodFactor) || 1);
+      const monthlyEquivalentTaxable = taxableIncome / factor;
+      const estimatedMonthlyTax = estimateMonthlyTax(monthlyEquivalentTaxable, taxCreditMonthly);
+      const estimatedTax = estimatedMonthlyTax * factor;
+
+      const netPay = Math.max(0, gross - pensionAmt - privatePensionAmt - estimatedTax - unionAmt);
+
+      return {
+        hours,
+        gross,
+        pensionAmt,
+        privatePensionAmt,
+        unionAmt,
+        estimatedTax,
+        netPay
+      };
     }
 
     function toLocalDateInputValue(d) {
@@ -1029,6 +1168,117 @@
       return state.lists.filter(l => l.assigneeId === worker.id);
     }
 
+    function syncPayCalculatorInputs(worker) {
+      const prefs = state.payPrefs || defaultState.payPrefs;
+      const rateEl = document.getElementById("calcHourlyRateInput");
+      const creditEl = document.getElementById("calcTaxCreditInput");
+      const pensionEl = document.getElementById("calcPensionInput");
+      const privPensionEl = document.getElementById("calcPrivatePensionInput");
+      const unionEl = document.getElementById("calcUnionInput");
+      const scopeEl = document.getElementById("calcScopeSelect");
+
+      if (document.activeElement !== rateEl) {
+        const rate = worker?.customHourlyRate ?? worker?.hourlyRate ?? 6500;
+        rateEl.value = String(Math.max(0, Number(rate) || 0));
+      }
+      if (document.activeElement !== creditEl) {
+        creditEl.value = String(worker?.taxCreditMonthly ?? prefs.taxCreditMonthly ?? 68000);
+      }
+      if (document.activeElement !== pensionEl) {
+        pensionEl.value = String(worker?.pensionPct ?? prefs.pensionPct ?? 4);
+      }
+      if (document.activeElement !== privPensionEl) {
+        privPensionEl.value = String(worker?.privatePensionPct ?? prefs.privatePensionPct ?? 0);
+      }
+      if (document.activeElement !== unionEl) {
+        unionEl.value = String(worker?.unionPct ?? prefs.unionPct ?? 0.7);
+      }
+      if (document.activeElement !== scopeEl) {
+        scopeEl.value = prefs.scope || "current_month";
+      }
+    }
+
+    function renderWorkerPayCalculator(worker) {
+      const box = document.getElementById("workerPayCalcBox");
+      if (!box || !state.session || state.session.role !== "worker") return;
+
+      syncPayCalculatorInputs(worker);
+
+      const hourlyRate = Math.max(0, Number(document.getElementById("calcHourlyRateInput").value) || 0);
+      const taxCreditMonthly = Math.max(0, Number(document.getElementById("calcTaxCreditInput").value) || 0);
+      const pensionPct = Math.max(0, Number(document.getElementById("calcPensionInput").value) || 0);
+      const privatePensionPct = Math.max(0, Number(document.getElementById("calcPrivatePensionInput").value) || 0);
+      const unionPct = Math.max(0, Number(document.getElementById("calcUnionInput").value) || 0);
+      const scope = document.getElementById("calcScopeSelect").value || "current_month";
+
+      const intervals = getWorkerIntervals(state.session.email);
+      const now = new Date();
+
+      let totalMs = 0;
+      let periodLabel = "Þessi mánuður";
+      let periodFactor = 1;
+
+      if (scope === "today") {
+        totalMs = sumHoursInRange(intervals, startOfDayMs(now), endOfDayMs(now));
+        periodLabel = "Í dag";
+        periodFactor = 1 / 22;
+      } else if (scope === "current_week") {
+        totalMs = sumHoursInRange(intervals, startOfWeekMs(now), endOfWeekMs(now));
+        periodLabel = "Þessi vika";
+        periodFactor = 1 / 4.33;
+      } else if (scope === "selected_period") {
+        const picked = getPeriodData(intervals, selectedHistoryDate, selectedHistoryMode);
+        totalMs = picked.totalMs;
+        periodLabel = `Valið (${picked.label})`;
+        periodFactor = selectedHistoryMode === "day" ? 1 / 22 : selectedHistoryMode === "week" ? 1 / 4.33 : 1;
+      } else {
+        totalMs = sumHoursInRange(intervals, startOfMonthMs(now), endOfMonthMs(now));
+        periodLabel = now.toLocaleDateString("is-IS", { month: "long", year: "numeric" });
+        periodFactor = 1;
+      }
+
+      const calc = calculateNetEstimate({
+        ms: totalMs,
+        hourlyRate,
+        pensionPct,
+        privatePensionPct,
+        unionPct,
+        taxCreditMonthly,
+        periodFactor
+      });
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
+          <strong>${periodLabel}</strong>
+          <span class="shift-sub">${formatDurationMs(totalMs)} (${calc.hours.toFixed(1)} klst.)</span>
+        </div>
+        <div class="pay-line">
+          <span>Brúttólaun (${formatIsk(hourlyRate)}/klst.)</span>
+          <strong>${formatIsk(calc.gross)}</strong>
+        </div>
+        <div class="pay-line">
+          <span>Lífeyrissjóður (${pensionPct}%)</span>
+          <span>-${formatIsk(calc.pensionAmt)}</span>
+        </div>
+        <div class="pay-line">
+          <span>Séreign (${privatePensionPct}%)</span>
+          <span>-${formatIsk(calc.privatePensionAmt)}</span>
+        </div>
+        <div class="pay-line">
+          <span>Áætluð staðgreiðsla (eftir afslátt)</span>
+          <span>-${formatIsk(calc.estimatedTax)}</span>
+        </div>
+        <div class="pay-line">
+          <span>Stéttarfélag (${unionPct}%)</span>
+          <span>-${formatIsk(calc.unionAmt)}</span>
+        </div>
+        <div class="pay-line">
+          <span>Áætluð útborguð laun</span>
+          <span>${formatIsk(calc.netPay)}</span>
+        </div>
+      `;
+    }
+
     function resetManualForm() {
       editingLogId = null;
       document.getElementById("manualShiftHeading").textContent = "Handvirk tímaskráning / Leiðrétta tíma";
@@ -1108,10 +1358,8 @@
 
     function renderWorkerHoursColumn() {
       if (!state.session || state.session.role !== "worker") return;
-
       const intervals = getWorkerIntervals(state.session.email);
       const now = new Date();
-
       const todayMs = sumHoursInRange(intervals, startOfDayMs(now), endOfDayMs(now));
       const weekMs = sumHoursInRange(intervals, startOfWeekMs(now), endOfWeekMs(now));
       const monthMs = sumHoursInRange(intervals, startOfMonthMs(now), endOfMonthMs(now));
@@ -1161,7 +1409,6 @@
       const selectEl = document.getElementById("inspectListSelect");
       const summaryEl = document.getElementById("inspectListSummary");
       const tasksEl = document.getElementById("inspectListTasks");
-
       selectEl.innerHTML = "";
       tasksEl.innerHTML = "";
 
@@ -1251,7 +1498,6 @@
       const currentWorker = getWorker(selectedMgrWorkerId) || myWorkers[0];
       const rate = Number(currentWorker.hourlyRate) || 0;
       rateInput.value = rate > 0 ? String(rate) : "";
-
       dateInput.value = selectedMgrDate;
       modeSelect.value = selectedMgrMode;
 
@@ -1330,7 +1576,6 @@
 
     function render() {
       saveState();
-
       const loginView = document.getElementById("loginView");
       const appShell = document.getElementById("appShell");
       const workerView = document.getElementById("workerView");
@@ -1358,7 +1603,6 @@
       if (!accessibleLists.some(l => l.id === state.activeListId)) {
         state.activeListId = accessibleLists[0]?.id || "";
       }
-
       if (!state.machines.some(m => m.id === state.activeMachineId) && state.machines[0]) {
         state.activeMachineId = state.machines[0].id;
       }
@@ -1368,7 +1612,6 @@
         const mgr = getManagerByEmail(mgrEmail);
         const companyTitle = mgr?.companyName || state.companyName || "Klukka Fyrirtæki";
         document.getElementById("companyNameInput").value = companyTitle;
-
         const myWorkers = state.workers.filter(w => normalizeEmail(w.managerEmail) === mgrEmail);
         document.getElementById("sessionSubText").textContent =
           `${companyTitle} • ${myWorkers.length} verktakar í fyrirtæki`;
@@ -1401,7 +1644,6 @@
         const listAssigneeSelect = document.getElementById("listAssigneeSelect");
         const managerTargetListSelect = document.getElementById("managerTargetListSelect");
         const managerSpotMachine = document.getElementById("managerSpotMachine");
-
         listAssigneeSelect.innerHTML = "";
         managerTargetListSelect.innerHTML = "";
         managerSpotMachine.innerHTML = "";
@@ -1409,7 +1651,6 @@
         myWorkers.forEach(w => {
           listAssigneeSelect.add(new Option(`${w.name} (${w.email}) — ${w.duty}`, w.id));
         });
-
         state.lists.forEach(l => {
           const w = getWorker(l.assigneeId);
           managerTargetListSelect.add(new Option(`${l.title}${w ? ` (${w.name})` : ""}`, l.id));
@@ -1417,7 +1658,6 @@
         if (state.lists.some(l => l.id === state.activeListId)) {
           managerTargetListSelect.value = state.activeListId;
         }
-
         state.machines.forEach(m => {
           managerSpotMachine.add(new Option(`Vél: ${m.name}`, m.id));
         });
@@ -1456,7 +1696,6 @@
           `;
           managerOverview.appendChild(div);
         });
-
         return;
       }
 
@@ -1498,6 +1737,7 @@
 
       updateShiftDisplay();
       renderWorkerHoursColumn();
+      renderWorkerPayCalculator(worker);
 
       const currentList = accessibleLists.find(l => l.id === state.activeListId);
       const nextSpotBox = document.getElementById("nextSpotBox");
@@ -1519,7 +1759,6 @@
 
       document.getElementById("listMetaText").textContent =
         worker ? `${worker.name} • ${worker.duty}` : "Vaktlisti";
-
       const doneCount = currentList.tasks.filter(t => t.done).length;
       document.getElementById("progressCount").textContent =
         `${doneCount} / ${currentList.tasks.length} kláraðir`;
@@ -1586,6 +1825,50 @@
       });
     }
 
+    ["calcHourlyRateInput", "calcTaxCreditInput", "calcPensionInput", "calcPrivatePensionInput", "calcUnionInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        const worker = state.session ? getWorkerByEmail(state.session.email) : null;
+        renderWorkerPayCalculator(worker);
+      });
+    });
+
+    document.getElementById("calcScopeSelect").addEventListener("change", e => {
+      state.payPrefs.scope = e.target.value;
+      const worker = state.session ? getWorkerByEmail(state.session.email) : null;
+      renderWorkerPayCalculator(worker);
+      saveState();
+    });
+
+    document.getElementById("savePayCalcBtn").addEventListener("click", () => {
+      if (!state.session || state.session.role !== "worker") return;
+      const hourlyRate = Math.max(0, Number(document.getElementById("calcHourlyRateInput").value) || 0);
+      const taxCreditMonthly = Math.max(0, Number(document.getElementById("calcTaxCreditInput").value) || 0);
+      const pensionPct = Math.max(0, Number(document.getElementById("calcPensionInput").value) || 0);
+      const privatePensionPct = Math.max(0, Number(document.getElementById("calcPrivatePensionInput").value) || 0);
+      const unionPct = Math.max(0, Number(document.getElementById("calcUnionInput").value) || 0);
+      const scope = document.getElementById("calcScopeSelect").value || "current_month";
+
+      state.payPrefs = {
+        pensionPct,
+        privatePensionPct,
+        unionPct,
+        taxCreditMonthly,
+        scope
+      };
+
+      const worker = getWorkerByEmail(state.session.email);
+      if (worker) {
+        worker.customHourlyRate = hourlyRate;
+        worker.taxCreditMonthly = taxCreditMonthly;
+        worker.pensionPct = pensionPct;
+        worker.privatePensionPct = privatePensionPct;
+        worker.unionPct = unionPct;
+      }
+
+      document.getElementById("payCalcStatus").textContent = "Launastillingar vistaðar.";
+      render();
+    });
+
     document.getElementById("saveManualShiftBtn").addEventListener("click", () => {
       if (!state.session || state.session.role !== "worker") return;
       const statusEl = document.getElementById("manualShiftStatus");
@@ -1651,7 +1934,6 @@
         statusEl.textContent = `Handvirkur tími vistaður (${formatDurationMs(durationMs)}).`;
         resetManualForm();
       }
-
       render();
     });
 
@@ -1716,33 +1998,37 @@
       if (e.target.value) {
         selectedHistoryDate = e.target.value;
         renderWorkerHoursColumn();
+        renderWorkerPayCalculator(state.session ? getWorkerByEmail(state.session.email) : null);
       }
     });
 
     document.getElementById("prevDayBtn").addEventListener("click", () => {
       selectedHistoryDate = shiftDateStr(selectedHistoryDate, -1);
       renderWorkerHoursColumn();
+      renderWorkerPayCalculator(state.session ? getWorkerByEmail(state.session.email) : null);
     });
 
     document.getElementById("todayBtn").addEventListener("click", () => {
       selectedHistoryDate = toLocalDateInputValue(new Date());
       renderWorkerHoursColumn();
+      renderWorkerPayCalculator(state.session ? getWorkerByEmail(state.session.email) : null);
     });
 
     document.getElementById("nextDayBtn").addEventListener("click", () => {
       selectedHistoryDate = shiftDateStr(selectedHistoryDate, 1);
       renderWorkerHoursColumn();
+      renderWorkerPayCalculator(state.session ? getWorkerByEmail(state.session.email) : null);
     });
 
     document.getElementById("historyFilterMode").addEventListener("change", e => {
       selectedHistoryMode = e.target.value;
       renderWorkerHoursColumn();
+      renderWorkerPayCalculator(state.session ? getWorkerByEmail(state.session.email) : null);
     });
 
     document.getElementById("loginBtn").addEventListener("click", () => {
       const email = normalizeEmail(document.getElementById("loginEmail").value);
       const statusEl = document.getElementById("loginStatus");
-
       if (!email || !email.includes("@")) {
         statusEl.textContent = "Sláðu inn gilt netfang.";
         return;
@@ -1772,7 +2058,6 @@
         };
         state.managers.push(mgr);
       }
-
       state.session = { role: "manager", email: mgr.email, name: mgr.name };
       statusEl.textContent = "";
       render();
@@ -1856,6 +2141,7 @@
       if (state.activeShift && state.session?.role === "worker") {
         updateShiftDisplay();
         renderWorkerHoursColumn();
+        renderWorkerPayCalculator(getWorkerByEmail(state.session.email));
       }
     }, 15000);
 
@@ -1900,15 +2186,12 @@
     document.getElementById("sortByProximityBtn").addEventListener("click", async () => {
       const currentList = state.lists.find(l => l.id === state.activeListId);
       if (!currentList) return;
-
       const doneTasks = currentList.tasks.filter(t => t.done);
       const pending = currentList.tasks.filter(t => !t.done);
-
       if (pending.length < 2) {
         setStatus("Þarf að minnsta kosti tvo ókláraða staði til að raða eftir nálægð.");
         return;
       }
-
       for (const task of pending) {
         if (!hasCoords(task) && (task.address || task.title)) {
           try {
@@ -1922,17 +2205,14 @@
           }
         }
       }
-
       if (!pending.every(hasCoords)) {
         setStatus("Vantar hnit á einhverjum ókláruðum stöðum til að raða eftir nálægð.");
         saveState();
         render();
         return;
       }
-
       const reordered = [];
       let current = state.currentCoords || { lat: pending[0].lat, lng: pending[0].lng };
-
       [true, false].forEach(prioFlag => {
         const pool = [...pending.filter(t => isPriority(t) === prioFlag)];
         while (pool.length > 0) {
@@ -1950,7 +2230,6 @@
           current = { lat: next.lat, lng: next.lng };
         }
       });
-
       currentList.tasks = [...reordered, ...doneTasks];
       setStatus("Óloknum stöðum raðað eftir nálægð (forgangsverk fremst).");
       render();
@@ -1979,7 +2258,6 @@
 
       let lat = latRaw === "" ? null : Number(latRaw);
       let lng = lngRaw === "" ? null : Number(lngRaw);
-
       if ((lat === null || Number.isNaN(lat) || lng === null || Number.isNaN(lng)) && (address || title)) {
         try {
           const found = await geocodeAddress(address || title);
@@ -2093,6 +2371,10 @@
           email,
           duty,
           hourlyRate,
+          pensionPct: 4,
+          privatePensionPct: 0,
+          unionPct: 0.7,
+          taxCreditMonthly: 68000,
           managerEmail: normalizeEmail(state.session.email),
           inviteStatus: "Boðið í fyrirtæki"
         });
@@ -2139,6 +2421,3 @@
   </script>
 </body>
 </html>
-
-
-
