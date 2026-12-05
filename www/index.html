@@ -6,7 +6,7 @@
   <title>Tími</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2-family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -112,7 +112,7 @@ if (!box) {
   box.style.cssText = 'position:fixed;inset:48px 12px 12px 12px;z-index:99999;background:#fff;color:#991b1b;border:2px solid #dc2626;padding:12px;overflow:auto;font-size:12px;white-space:pre-wrap;';
   document.body.appendChild(box);
 }
-box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') + ':' + (ev.colno || '?') + '\n';
+box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') + ':' + (ev.colno || '-') + '\n';
 });
 </script>
 </head>
@@ -279,7 +279,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           foremanTab: 'approvals',
           adminTab: 'overview',
           expandedStaffPanels: {},
-          importPeriod: '2026-12-01 �?' 2026-12-31',
+          importPeriod: '2026-12-01 �-' 2026-12-31',
           importRawText: '120388-2519;2026-07-03;8\n030592-3901;2026-07-03;9,5',
           correctionForm: {
             employeeSsn: firstUser.ssn,
@@ -404,27 +404,27 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             ...fallback,
             ...parsed,
             expandedStaffPanels: (parsed.expandedStaffPanels && typeof parsed.expandedStaffPanels === 'object')
-              ? parsed.expandedStaffPanels
+              - parsed.expandedStaffPanels
               : fallback.expandedStaffPanels,
             correctionForm: {
               ...fallback.correctionForm,
-              ...((parsed.correctionForm && typeof parsed.correctionForm === 'object') ? parsed.correctionForm : {})
+              ...((parsed.correctionForm && typeof parsed.correctionForm === 'object') - parsed.correctionForm : {})
             },
-            grossCorrections: Array.isArray(parsed.grossCorrections) ? parsed.grossCorrections : fallback.grossCorrections,
+            grossCorrections: Array.isArray(parsed.grossCorrections) - parsed.grossCorrections : fallback.grossCorrections,
             siteLocations: (parsed.siteLocations && typeof parsed.siteLocations === 'object')
-              ? parsed.siteLocations
+              - parsed.siteLocations
               : fallback.siteLocations,
-            sites: Array.isArray(parsed.sites) && parsed.sites.length > 0 ? parsed.sites : fallback.sites,
-            catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 ? parsed.catalog : fallback.catalog,
-            users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : fallback.users,
+            sites: Array.isArray(parsed.sites) && parsed.sites.length > 0 - parsed.sites : fallback.sites,
+            catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 - parsed.catalog : fallback.catalog,
+            users: Array.isArray(parsed.users) && parsed.users.length > 0 - parsed.users : fallback.users,
             form: {
               ...fallback.form,
-              ...((parsed.form && typeof parsed.form === 'object') ? parsed.form : {}),
-              routes: Array.isArray(parsed.form && parsed.form.routes) ? parsed.form.routes : fallback.form.routes
+              ...((parsed.form && typeof parsed.form === 'object') - parsed.form : {}),
+              routes: Array.isArray(parsed.form && parsed.form.routes) - parsed.form.routes : fallback.form.routes
             },
-            logs: Array.isArray(parsed.logs) ? parsed.logs : fallback.logs,
-            foremanLogs: Array.isArray(parsed.foremanLogs) ? parsed.foremanLogs : fallback.foremanLogs,
-            checklist: Array.isArray(parsed.checklist) ? parsed.checklist : fallback.checklist
+            logs: Array.isArray(parsed.logs) - parsed.logs : fallback.logs,
+            foremanLogs: Array.isArray(parsed.foremanLogs) - parsed.foremanLogs : fallback.foremanLogs,
+            checklist: Array.isArray(parsed.checklist) - parsed.checklist : fallback.checklist
           };
         } catch (err) {
           return fallback;
@@ -442,7 +442,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
       }
 
       function escapeHtml(val) {
-        return String(val == null ? '' : val)
+        return String(val == null - '' : val)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -539,7 +539,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             }
           }
           const chosen = remaining.splice(bestIdx, 1)[0];
-          totalKm += (Number.isFinite(bestDist) ? bestDist : 10);
+          totalKm += (Number.isFinite(bestDist) - bestDist : 10);
           currentCoord = SITE_COORDS[chosen.location] || currentCoord;
           orderedStops.push(chosen);
         }
@@ -584,7 +584,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               type="button"
               data-pick-calendar-date="${iso}"
               class="py-1.5 rounded-lg text-xs font-bold tabular-nums cursor-pointer ${
-                isSelected ? 'bg-[#b45309] text-white' : 'bg-[#f5f4f0] text-[#1e293b] hover:bg-[#e7e5e0]'
+                isSelected - 'bg-[#b45309] text-white' : 'bg-[#f5f4f0] text-[#1e293b] hover:bg-[#e7e5e0]'
               }"
             >
               ${day}
@@ -595,9 +595,9 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
         return `
           <div class="mt-2 rounded-2xl border border-[#1e293b]/15 bg-white p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?�</button>
+              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-�</button>
               <div class="text-xs font-extrabold text-[#1e293b]">${monthNames[monthIndex]} ${year}</div>
-              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?'</button>
+              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-'</button>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#64748b]">
               <div>Mán</div><div>�zri</div><div>Mið</div><div>Fim</div><div>Fös</div><div>Lau</div><div>Sun</div>
@@ -631,7 +631,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     data-wheel-select="${fieldName}"
                     data-wheel-value="${h}"
                     class="py-1.5 rounded-lg text-xs font-bold tabular-nums cursor-pointer ${
-                      active ? 'bg-[#1e293b] text-white' : 'bg-white text-[#1e293b] hover:bg-[#e7e5e0]'
+                      active - 'bg-[#1e293b] text-white' : 'bg-white text-[#1e293b] hover:bg-[#e7e5e0]'
                     }"
                   >
                     ${h}
@@ -664,10 +664,10 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           <form id="work-log-form" class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">${state.editingLogId ? 'Breyta vinnuskráningu' : 'Ný tímaskráning'}</h2>
+                <h2 class="text-base font-extrabold text-[#1e293b]">${state.editingLogId - 'Breyta vinnuskráningu' : 'Ný tímaskráning'}</h2>
                 <p class="text-xs text-[#64748b]">Smelltu á dagsetningu eða stundir til að opna dagatal eða tímaval.</p>
               </div>
-              ${state.editingLogId ? `
+              ${state.editingLogId - `
                 <button type="button" id="btn-cancel-edit" class="px-3 py-1.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold text-[#1e293b] cursor-pointer">Hætta við</button>
               ` : ''}
             </div>
@@ -685,7 +685,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                   Dagatal
                 </button>
               </div>
-              ${state.pickerOpen === 'date' ? renderCalendarPopover(state.form.date) : ''}
+              ${state.pickerOpen === 'date' - renderCalendarPopover(state.form.date) : ''}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -705,7 +705,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     Velja tíma
                   </button>
                 </div>
-                ${state.pickerOpen === 'dayHours' ? renderHourWheelPopover('dayHours', state.form.dayHours) : ''}
+                ${state.pickerOpen === 'dayHours' - renderHourWheelPopover('dayHours', state.form.dayHours) : ''}
               </div>
 
               <div>
@@ -724,7 +724,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     Velja tíma
                   </button>
                 </div>
-                ${state.pickerOpen === 'overtimeHours' ? renderHourWheelPopover('overtimeHours', state.form.overtimeHours) : ''}
+                ${state.pickerOpen === 'overtimeHours' - renderHourWheelPopover('overtimeHours', state.form.overtimeHours) : ''}
               </div>
             </div>
 
@@ -733,7 +733,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <label for="input-site" class="block text-xs font-semibold text-[#1e293b] mb-1">Verkstaður</label>
                 <select id="input-site" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-semibold text-[#1e293b]">
                   ${state.sites.map(function (s) {
-                    return `<option value="${escapeHtml(s)}" ${state.form.site === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
+                    return `<option value="${escapeHtml(s)}" ${state.form.site === s - 'selected' : ''}>${escapeHtml(s)}</option>`;
                   }).join('')}
                 </select>
               </div>
@@ -741,13 +741,13 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <label for="input-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">Vél / bíll / flokkur</label>
                 <select id="input-vehicle" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-semibold text-[#1e293b]">
                   ${state.catalog.map(function (c) {
-                    return `<option value="${escapeHtml(c.name)}" ${state.form.vehicle === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`;
+                    return `<option value="${escapeHtml(c.name)}" ${state.form.vehicle === c.name - 'selected' : ''}>${escapeHtml(c.name)}</option>`;
                   }).join('')}
                 </select>
               </div>
             </div>
 
-            ${showTruckRoutes ? `
+            ${showTruckRoutes - `
               <div class="rounded-2xl border border-[#b45309]/25 bg-[#f5f4f0] p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -768,7 +768,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                           <label class="block text-[10px] font-bold text-[#64748b] mb-1">Frá</label>
                           <select data-route-field="from" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-2 py-1.5 text-xs font-semibold">
                             ${state.sites.map(function (s) {
-                              return `<option value="${escapeHtml(s)}" ${r.from === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
+                              return `<option value="${escapeHtml(s)}" ${r.from === s - 'selected' : ''}>${escapeHtml(s)}</option>`;
                             }).join('')}
                           </select>
                         </div>
@@ -776,7 +776,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                           <label class="block text-[10px] font-bold text-[#64748b] mb-1">Til</label>
                           <select data-route-field="to" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-2 py-1.5 text-xs font-semibold">
                             ${state.sites.map(function (s) {
-                              return `<option value="${escapeHtml(s)}" ${r.to === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
+                              return `<option value="${escapeHtml(s)}" ${r.to === s - 'selected' : ''}>${escapeHtml(s)}</option>`;
                             }).join('')}
                           </select>
                         </div>
@@ -798,7 +798,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               type="submit"
               class="w-full py-3 px-4 rounded-xl bg-[#b45309] text-white text-sm font-bold hover:bg-[#92400e] transition cursor-pointer text-center"
             >
-              ${state.editingLogId ? 'Vista breytingar á færslu' : 'Vista tímaskráningu'}
+              ${state.editingLogId - 'Vista breytingar á færslu' : 'Vista tímaskráningu'}
             </button>
           </form>
         `;
@@ -817,7 +817,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               </button>
             </div>
 
-            ${state.logs.length === 0 ? `
+            ${state.logs.length === 0 - `
               <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar skráningar komnar enn.</div>
             ` : `
               <div class="space-y-3">
@@ -833,10 +833,10 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                       <div class="text-xs font-semibold text-[#475569]">
                         ${escapeHtml(log.site)} · ${escapeHtml(log.vehicle)}
                       </div>
-                      ${Array.isArray(log.routes) && log.routes.length > 0 ? `
+                      ${Array.isArray(log.routes) && log.routes.length > 0 - `
                         <div class="text-[11px] text-[#475569] space-y-0.5">
                           ${log.routes.map(function (r) {
-                            return `<div>�?� ${escapeHtml(r.material)}: ${escapeHtml(r.from)} �?' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
+                            return `<div>�-� ${escapeHtml(r.material)}: ${escapeHtml(r.from)} �-' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
                           }).join('')}
                         </div>
                       ` : ''}
@@ -883,7 +883,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <label for="profile-site" class="block text-xs font-semibold text-[#1e293b] mb-1">Sjálfgefinn verkstaður</label>
                 <select id="profile-site" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold">
                   ${state.sites.map(function (s) {
-                    return `<option value="${escapeHtml(s)}" ${activeUser.defaultSite === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
+                    return `<option value="${escapeHtml(s)}" ${activeUser.defaultSite === s - 'selected' : ''}>${escapeHtml(s)}</option>`;
                   }).join('')}
                 </select>
               </div>
@@ -891,7 +891,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <label for="profile-favorite-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">Sjálfgefin vél / bíll</label>
                 <select id="profile-favorite-vehicle" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold">
                   ${state.catalog.map(function (c) {
-                    return `<option value="${escapeHtml(c.name)}" ${activeUser.favoriteVehicle === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`;
+                    return `<option value="${escapeHtml(c.name)}" ${activeUser.favoriteVehicle === c.name - 'selected' : ''}>${escapeHtml(c.name)}</option>`;
                   }).join('')}
                 </select>
               </div>
@@ -941,7 +941,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <h2 class="text-base font-extrabold text-[#1e293b]">Saga afgreiddra færslna</h2>
                 <p class="text-xs text-[#64748b]">Hér er hægt að skoða, breyta og lagfæra samþykktar eða hafnaðar færslur og halda utan um vinnu verkstjóra.</p>
               </div>
-              ${historyLogs.length === 0 ? `
+              ${historyLogs.length === 0 - `
                 <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar afgreiddar færslur í sögu enn.</div>
               ` : `
                 <div class="space-y-3">
@@ -959,12 +959,12 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                           <input type="number" step="0.5" min="0" name="overtimeHours" value="${escapeHtml(log.overtimeHours)}" class="rounded-lg border border-[#1e293b]/15 bg-white px-2.5 py-1.5 text-xs font-bold text-[#1e293b] tabular-nums" />
                           <select name="site" class="rounded-lg border border-[#1e293b]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1e293b]">
                             ${state.sites.map(function (s) {
-                              return `<option value="${escapeHtml(s)}" ${log.site === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
+                              return `<option value="${escapeHtml(s)}" ${log.site === s - 'selected' : ''}>${escapeHtml(s)}</option>`;
                             }).join('')}
                           </select>
                           <select name="vehicle" class="rounded-lg border border-[#1e293b]/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1e293b]">
                             ${state.catalog.map(function (c) {
-                              return `<option value="${escapeHtml(c.name)}" ${log.vehicle === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`;
+                              return `<option value="${escapeHtml(c.name)}" ${log.vehicle === c.name - 'selected' : ''}>${escapeHtml(c.name)}</option>`;
                             }).join('')}
                           </select>
                         </div>
@@ -1006,7 +1006,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                   <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 flex items-center justify-between gap-2">
                     <div>
                       <div class="text-xs font-extrabold text-[#1e293b] tabular-nums">${escapeHtml(f.date)} · ${Number(f.dayHours) + Number(f.overtimeHours)} klst</div>
-                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} · ${escapeHtml(f.vehicle)} �?" ${escapeHtml(f.note || '')}</div>
+                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} · ${escapeHtml(f.vehicle)} �-" ${escapeHtml(f.note || '')}</div>
                     </div>
                     <button type="button" data-delete-foreman-log="${escapeHtml(f.id)}" class="px-3 py-1.5 rounded-lg border border-red-700/20 bg-red-50 text-xs font-bold text-red-700 cursor-pointer">Eyða</button>
                   </div>
@@ -1041,20 +1041,20 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-3.5 space-y-2">
                       <div class="flex items-start justify-between gap-2">
                         <label class="flex items-start gap-2.5 cursor-pointer">
-                          <input type="checkbox" data-toggle-checklist="${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} class="mt-0.5" />
+                          <input type="checkbox" data-toggle-checklist="${escapeHtml(item.id)}" ${item.done - 'checked' : ''} class="mt-0.5" />
                           <div>
-                            <div class="text-xs font-bold text-[#1e293b] ${item.done ? 'line-through opacity-60' : ''}">${escapeHtml(item.title)}</div>
-                            <div class="text-[11px] text-[#64748b]">${escapeHtml(item.location)} ${item.completedAt ? '· Lokið kl. ' + escapeHtml(item.completedAt) : ''}</div>
+                            <div class="text-xs font-bold text-[#1e293b] ${item.done - 'line-through opacity-60' : ''}">${escapeHtml(item.title)}</div>
+                            <div class="text-[11px] text-[#64748b]">${escapeHtml(item.location)} ${item.completedAt - '· Lokið kl. ' + escapeHtml(item.completedAt) : ''}</div>
                           </div>
                         </label>
                       </div>
                       <div class="flex flex-wrap items-center gap-2 pt-1">
                         <input type="file" accept="image/*" data-checklist-photo="${escapeHtml(item.id)}" class="text-[11px] text-[#475569]" />
-                        ${item.photoUrl ? `
+                        ${item.photoUrl - `
                           <button type="button" data-remove-checklist-photo="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer">Fjarlægja mynd</button>
                         ` : ''}
                       </div>
-                      ${item.photoUrl ? `<img src="${item.photoUrl}" alt="${escapeHtml(item.photoName || 'Mynd')}" class="h-24 w-auto rounded-lg border border-[#1e293b]/10 object-cover" />` : ''}
+                      ${item.photoUrl - `<img src="${item.photoUrl}" alt="${escapeHtml(item.photoName || 'Mynd')}" class="h-24 w-auto rounded-lg border border-[#1e293b]/10 object-cover" />` : ''}
                     </div>
                   `;
                 }).join('')}
@@ -1068,7 +1068,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <h2 class="text-base font-extrabold text-[#1e293b]">Samþykktir í bið</h2>
                 <p class="text-xs text-[#64748b]">�zegar færslu er samþykkt eða hafnað færist hún í Sögu.</p>
               </div>
-              ${pendingLogs.length === 0 ? `
+              ${pendingLogs.length === 0 - `
                 <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar færslur í bið.</div>
               ` : `
                 <div class="space-y-3">
@@ -1110,7 +1110,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     type="button"
                     data-foreman-tab="${t.id}"
                     class="px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                      active ? 'bg-[#1e293b] text-white border-[#1e293b]' : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
+                      active - 'bg-[#1e293b] text-white border-[#1e293b]' : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
                     }"
                   >
                     ${t.label}
@@ -1203,7 +1203,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                         </div>
                       </div>
 
-                      ${openPanel === 'info' ? `
+                      ${openPanel === 'info' - `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="info" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nafn</label>
@@ -1227,7 +1227,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'contact' ? `
+                      ${openPanel === 'contact' - `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="contact" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Símanúmer</label>
@@ -1251,7 +1251,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'unions' ? `
+                      ${openPanel === 'unions' - `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="unions" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Stéttarfélag</label>
@@ -1275,7 +1275,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'tax' ? `
+                      ${openPanel === 'tax' - `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="tax" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nýting persónuafsláttar</label>
@@ -1328,11 +1328,11 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 </form>
                 <div class="flex flex-wrap gap-2 pt-1">
                   ${state.sites.map(function (s) {
-                    const loc = state.siteLocations[s] ? ` (${state.siteLocations[s]})` : '';
+                    const loc = state.siteLocations[s] - ` (${state.siteLocations[s]})` : '';
                     return `
                       <div class="flex items-center gap-2 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-bold">
                         <span>${escapeHtml(s + loc)}</span>
-                        ${state.sites.length > 1 ? `
+                        ${state.sites.length > 1 - `
                           <button type="button" data-delete-site="${escapeHtml(s)}" class="text-red-700 hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
@@ -1360,7 +1360,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     return `
                       <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold">
                         <span><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.category)}</span>
-                        ${state.catalog.length > 1 ? `
+                        ${state.catalog.length > 1 - `
                           <button type="button" data-delete-catalog-item="${escapeHtml(c.id)}" class="text-red-700 font-bold hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
@@ -1377,9 +1377,9 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h2 class="text-base font-extrabold text-[#1e293b]">Innflutningur &amp; leiðréttingar</h2>
                   <div class="flex items-center gap-2">
-                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?�</button>
+                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-�</button>
                     <span class="text-xs font-extrabold tabular-nums">${escapeHtml(state.importPeriod)}</span>
-                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?'</button>
+                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-'</button>
                   </div>
                 </div>
                 <form id="admin-import-form" class="space-y-3">
@@ -1396,7 +1396,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nafn</label>
                     <select id="corr-employee-select" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold">
                       ${state.users.map(function (u) {
-                        return `<option value="${escapeHtml(u.ssn)}" ${state.correctionForm.employeeSsn === u.ssn ? 'selected' : ''}>${escapeHtml(u.name)}</option>`;
+                        return `<option value="${escapeHtml(u.ssn)}" ${state.correctionForm.employeeSsn === u.ssn - 'selected' : ''}>${escapeHtml(u.name)}</option>`;
                       }).join('')}
                     </select>
                   </div>
@@ -1407,8 +1407,8 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                   <div>
                     <label class="block text-[11px] font-bold text-[#64748b] mb-1">Tegund</label>
                     <div class="grid grid-cols-2 gap-1">
-                      <button type="button" data-corr-kind="amount" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'amount' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Upphæð</button>
-                      <button type="button" data-corr-kind="hours" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'hours' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Tímar</button>
+                      <button type="button" data-corr-kind="amount" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'amount' - 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Upphæð</button>
+                      <button type="button" data-corr-kind="hours" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'hours' - 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Tímar</button>
                     </div>
                   </div>
                   <div>
@@ -1426,7 +1426,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
 
                 <div class="space-y-2 pt-2">
                   ${state.grossCorrections.map(function (c) {
-                    const sign = Number(c.grossDelta) >= 0 ? '+' : '';
+                    const sign = Number(c.grossDelta) >= 0 - '+' : '';
                     return `
                       <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] px-3.5 py-2.5 text-xs">
                         <div>
@@ -1497,7 +1497,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                     type="button"
                     data-admin-tab="${item.id}"
                     class="px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                      active ? 'bg-[#1e293b] text-white border-[#1e293b]' : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
+                      active - 'bg-[#1e293b] text-white border-[#1e293b]' : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
                     }"
                   >
                     ${item.label}
@@ -1527,7 +1527,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               <p class="text-xs text-[#64748b]">Sláðu inn kennitölu og lykilorð (prufulykilorð: 123).</p>
             </div>
 
-            ${state.loginError ? `
+            ${state.loginError - `
               <div class="rounded-xl border border-red-700/20 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700">
                 ${escapeHtml(state.loginError)}
               </div>
@@ -1624,14 +1624,14 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               </button>
             </header>
 
-            ${state.statusNotice ? `
+            ${state.statusNotice - `
               <div class="rounded-2xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-emerald-800">
                 <span>${escapeHtml(state.statusNotice)}</span>
                 <button type="button" id="btn-clear-notice" class="text-emerald-900 underline cursor-pointer">Loka</button>
               </div>
             ` : ''}
 
-            ${user.role === 'employee' ? `
+            ${user.role === 'employee' - `
               <div>${renderReminderBanner()}</div>
               <nav aria-label="Valmynd starfsmanns" class="flex flex-wrap gap-2">
                 ${[
@@ -1646,7 +1646,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
                       data-emp-tab="${t.id}"
                       class="px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                         active
-                          ? 'bg-[#1e293b] text-white border-[#1e293b]'
+                          - 'bg-[#1e293b] text-white border-[#1e293b]'
                           : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
                       }"
                     >
@@ -1671,8 +1671,8 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             e.preventDefault();
             const ssnInput = document.getElementById('login-ssn');
             const passInput = document.getElementById('login-password');
-            const normSsn = normalizeSsn(ssnInput ? ssnInput.value : '');
-            const passVal = passInput ? String(passInput.value || '') : '';
+            const normSsn = normalizeSsn(ssnInput - ssnInput.value : '');
+            const passVal = passInput - String(passInput.value || '') : '';
             const match = state.users.find(function (u) {
               return normalizeSsn(u.ssn) === normSsn && String(u.password) === passVal;
             });
@@ -1749,7 +1749,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
         if (openDateBtn) {
           openDateBtn.addEventListener('click', function () {
             syncFormFromDom();
-            state.pickerOpen = state.pickerOpen === 'date' ? null : 'date';
+            state.pickerOpen = state.pickerOpen === 'date' - null : 'date';
             render();
           });
         }
@@ -1783,7 +1783,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
         if (openDayWheelBtn) {
           openDayWheelBtn.addEventListener('click', function () {
             syncFormFromDom();
-            state.pickerOpen = state.pickerOpen === 'dayHours' ? null : 'dayHours';
+            state.pickerOpen = state.pickerOpen === 'dayHours' - null : 'dayHours';
             render();
           });
         }
@@ -1792,7 +1792,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
         if (openOverWheelBtn) {
           openOverWheelBtn.addEventListener('click', function () {
             syncFormFromDom();
-            state.pickerOpen = state.pickerOpen === 'overtimeHours' ? null : 'overtimeHours';
+            state.pickerOpen = state.pickerOpen === 'overtimeHours' - null : 'overtimeHours';
             render();
           });
         }
@@ -1880,7 +1880,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             const overtimeHours = Math.max(0, Math.min(24, Number(state.form.overtimeHours) || 0));
             const activeUser = getActiveUser() || state.users[0];
             const cleanRoutes = isTruck(state.form.vehicle)
-              ? state.form.routes.map(function (r) {
+              - state.form.routes.map(function (r) {
                   return {
                     id: r.id,
                     material: String(r.material || 'Möl').trim() || 'Möl',
@@ -1959,13 +1959,13 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             state.form.site = target.site;
             state.form.vehicle = target.vehicle;
             state.form.routes = Array.isArray(target.routes) && target.routes.length > 0
-              ? target.routes.map(function (r, idx) {
+              - target.routes.map(function (r, idx) {
                   return {
                     id: r.id || ('r-' + idx),
                     material: r.material || 'Möl',
                     from: r.from || state.sites[0],
                     to: r.to || state.sites[0],
-                    trips: String(r.trips != null ? r.trips : '1')
+                    trips: String(r.trips != null - r.trips : '1')
                   };
                 })
               : [{ id: 'r-1', material: 'Möl', from: state.sites[0], to: state.sites[1] || state.sites[0], trips: '1' }];
@@ -2023,7 +2023,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           btn.addEventListener('click', function () {
             const logId = btn.getAttribute('data-approve-log');
             state.logs = state.logs.map(function (l) {
-              return l.id === logId ? { ...l, status: 'approved' } : l;
+              return l.id === logId - { ...l, status: 'approved' } : l;
             });
             state.statusNotice = 'Færsla samþykkt og færð í Sögu.';
             persist();
@@ -2035,7 +2035,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           btn.addEventListener('click', function () {
             const logId = btn.getAttribute('data-reject-log');
             state.logs = state.logs.map(function (l) {
-              return l.id === logId ? { ...l, status: 'rejected' } : l;
+              return l.id === logId - { ...l, status: 'rejected' } : l;
             });
             state.statusNotice = 'Færslu hafnað og færð í Sögu.';
             persist();
@@ -2055,8 +2055,8 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               if (l.id !== logId) return l;
               return {
                 ...l,
-                dayHours: Math.max(0, Number(dayInput ? dayInput.value : l.dayHours) || 0),
-                overtimeHours: Math.max(0, Number(overInput ? overInput.value : l.overtimeHours) || 0),
+                dayHours: Math.max(0, Number(dayInput - dayInput.value : l.dayHours) || 0),
+                overtimeHours: Math.max(0, Number(overInput - overInput.value : l.overtimeHours) || 0),
                 site: (siteSelect && siteSelect.value) || l.site,
                 vehicle: (vehSelect && vehSelect.value) || l.vehicle
               };
@@ -2088,11 +2088,11 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             state.foremanLogs.unshift({
               id: 'flog-' + Date.now(),
               date: (dEl && dEl.value) || TODAY_ISO,
-              dayHours: Math.max(0, Number(dayEl ? dayEl.value : 8) || 0),
-              overtimeHours: Math.max(0, Number(overEl ? overEl.value : 0) || 0),
+              dayHours: Math.max(0, Number(dayEl - dayEl.value : 8) || 0),
+              overtimeHours: Math.max(0, Number(overEl - overEl.value : 0) || 0),
               site: (siteEl && siteEl.value) || state.sites[0] || 'Hólmsheiði',
               vehicle: 'Flokkabíll #1 (Sprinter 4x4)',
-              note: noteEl ? String(noteEl.value || '').trim() : ''
+              note: noteEl - String(noteEl.value || '').trim() : ''
             });
             state.statusNotice = 'Tímar verkstjóra skráðir.';
             persist();
@@ -2106,7 +2106,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             e.preventDefault();
             const titleEl = document.getElementById('checklist-title-input');
             const locEl = document.getElementById('checklist-location-select');
-            const title = titleEl ? String(titleEl.value || '').trim() : '';
+            const title = titleEl - String(titleEl.value || '').trim() : '';
             if (!title) return;
             state.checklist.unshift({
               id: 'chk-' + Date.now(),
@@ -2129,7 +2129,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               return {
                 ...item,
                 done,
-                completedAt: done ? formatCurrentTime() : ''
+                completedAt: done - formatCurrentTime() : ''
               };
             });
             persist();
@@ -2203,16 +2203,16 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             const vacEl = document.getElementById('admin-user-vacation-pct');
             const passEl = document.getElementById('admin-user-password');
 
-            const normSsn = normalizeSsn(ssnEl ? ssnEl.value : '');
+            const normSsn = normalizeSsn(ssnEl - ssnEl.value : '');
             const formattedSsn = formatSsn(normSsn);
-            const name = nameEl ? String(nameEl.value || '').trim() : '';
+            const name = nameEl - String(nameEl.value || '').trim() : '';
             if (normSsn.length !== 10 || !name) {
               state.statusNotice = 'Sláðu inn 10 stafa kennitölu og nafn.';
               render();
               return;
             }
 
-            const role = (roleEl && ['employee', 'foreman', 'admin'].indexOf(roleEl.value) !== -1) ? roleEl.value : 'employee';
+            const role = (roleEl && ['employee', 'foreman', 'admin'].indexOf(roleEl.value) !== -1) - roleEl.value : 'employee';
             const dayRate = String((dayRateEl && dayRateEl.value) || '5.450 kr.').trim() || '5.450 kr.';
             const overtimeRate = String((overRateEl && overRateEl.value) || '8.950 kr.').trim() || '8.950 kr.';
             const vacationPercent = String((vacEl && vacEl.value) || '10,17%').trim() || '10,17%';
@@ -2268,7 +2268,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             const ssn = btn.getAttribute('data-toggle-staff-panel');
             const panelType = btn.getAttribute('data-panel-type');
             if (!ssn || !panelType) return;
-            state.expandedStaffPanels[ssn] = state.expandedStaffPanels[ssn] === panelType ? '' : panelType;
+            state.expandedStaffPanels[ssn] = state.expandedStaffPanels[ssn] === panelType - '' : panelType;
             persist();
             render();
           });
@@ -2284,7 +2284,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
 
             const readField = function (fieldName) {
               const el = form.querySelector(`[name="${fieldName}"]`);
-              return el ? String(el.value || '').trim() : '';
+              return el - String(el.value || '').trim() : '';
             };
 
             if (panelType === 'info') {
@@ -2318,12 +2318,12 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             e.preventDefault();
             const siteInput = document.getElementById('reg-site-input');
             const locInput = document.getElementById('reg-site-location');
-            const name = siteInput ? String(siteInput.value || '').trim() : '';
+            const name = siteInput - String(siteInput.value || '').trim() : '';
             if (!name) return;
             if (state.sites.indexOf(name) === -1) {
               state.sites.push(name);
             }
-            const loc = locInput ? String(locInput.value || '').trim() : '';
+            const loc = locInput - String(locInput.value || '').trim() : '';
             if (loc) state.siteLocations[name] = loc;
             state.statusNotice = `Verkstaður "${name}" skráður.`;
             persist();
@@ -2349,7 +2349,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             e.preventDefault();
             const nameEl = document.getElementById('reg-vehicle-name');
             const catEl = document.getElementById('reg-vehicle-category');
-            const name = nameEl ? String(nameEl.value || '').trim() : '';
+            const name = nameEl - String(nameEl.value || '').trim() : '';
             if (!name) return;
             const category = (catEl && catEl.value) || 'Fleiri vélar';
             state.catalog.push({
@@ -2378,13 +2378,13 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           btn.addEventListener('click', function () {
             const step = Number(btn.getAttribute('data-step-import-period')) || 0;
             const periods = [
-              '2026-10-01 �?' 2026-10-31',
-              '2026-11-01 �?' 2026-11-30',
-              '2026-12-01 �?' 2026-12-31',
-              '2027-01-01 �?' 2027-01-31'
+              '2026-10-01 �-' 2026-10-31',
+              '2026-11-01 �-' 2026-11-30',
+              '2026-12-01 �-' 2026-12-31',
+              '2027-01-01 �-' 2027-01-31'
             ];
             const idx = periods.indexOf(state.importPeriod);
-            const nextIdx = Math.max(0, Math.min(periods.length - 1, (idx === -1 ? 2 : idx) + step));
+            const nextIdx = Math.max(0, Math.min(periods.length - 1, (idx === -1 - 2 : idx) + step));
             state.importPeriod = periods[nextIdx];
             persist();
             render();
@@ -2396,9 +2396,9 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
           importForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const ta = document.getElementById('admin-import-textarea');
-            const raw = ta ? String(ta.value || '') : '';
+            const raw = ta - String(ta.value || '') : '';
             state.importRawText = raw;
-            const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+            const lines = raw.split(/\r-\n/).map(function (l) { return l.trim(); }).filter(Boolean);
             let added = 0;
             lines.forEach(function (line) {
               const parts = line.split(';').map(function (p) { return p.trim(); });
@@ -2410,7 +2410,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
               state.logs.unshift({
                 id: 'log-imp-' + Date.now() + '-' + added,
                 date,
-                employeeName: matchedUser ? matchedUser.name : ('Starfsmaður ' + ssn),
+                employeeName: matchedUser - matchedUser.name : ('Starfsmaður ' + ssn),
                 employeeSsn: ssn,
                 dayHours: hours,
                 overtimeHours: 0,
@@ -2429,7 +2429,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
 
         document.querySelectorAll('[data-corr-kind]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            state.correctionForm.kind = btn.getAttribute('data-corr-kind') === 'hours' ? 'hours' : 'amount';
+            state.correctionForm.kind = btn.getAttribute('data-corr-kind') === 'hours' - 'hours' : 'amount';
             persist();
             render();
           });
@@ -2447,8 +2447,8 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
             const ssn = (empSel && empSel.value) || (state.users[0] && state.users[0].ssn) || '010190-2399';
             const userMatch = state.users.find(function (u) { return u.ssn === ssn; }) || state.users[0];
             const date = (dateInp && dateInp.value) || TODAY_ISO;
-            const grossDelta = Number(deltaInp ? deltaInp.value : 0) || 0;
-            const note = noteInp ? String(noteInp.value || '').trim() : '';
+            const grossDelta = Number(deltaInp - deltaInp.value : 0) || 0;
+            const note = noteInp - String(noteInp.value || '').trim() : '';
 
             state.correctionForm.employeeSsn = ssn;
             state.correctionForm.date = date;
@@ -2457,13 +2457,13 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '?') +
 
             state.grossCorrections.unshift({
               id: 'corr-' + Date.now(),
-              employeeName: userMatch ? userMatch.name : 'Starfsmaður',
+              employeeName: userMatch - userMatch.name : 'Starfsmaður',
               employeeSsn: ssn,
               dateLabel: formatShortDateLabel(date),
               date,
               kind: state.correctionForm.kind,
               grossDelta,
-              note: note || (state.correctionForm.kind === 'hours' ? 'Tímaleiðrétting' : 'Brúttóleiðrétting'),
+              note: note || (state.correctionForm.kind === 'hours' - 'Tímaleiðrétting' : 'Brúttóleiðrétting'),
               createdBy: (getActiveUser() && getActiveUser().name) || 'Admin',
               createdAt: `${TODAY_ISO} ${formatCurrentTime().slice(0, 5)}`
             });
