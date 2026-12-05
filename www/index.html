@@ -1646,7 +1646,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                       data-emp-tab="${t.id}"
                       class="px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                         active
-                          - 'bg-[#1e293b] text-white border-[#1e293b]'
+                          ? 'bg-[#1e293b] text-white border-[#1e293b]'
                           : 'bg-white text-[#1e293b] border-[#1e293b]/15 hover:bg-[#f5f4f0]'
                       }"
                     >
@@ -1880,7 +1880,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
             const overtimeHours = Math.max(0, Math.min(24, Number(state.form.overtimeHours) || 0));
             const activeUser = getActiveUser() || state.users[0];
             const cleanRoutes = isTruck(state.form.vehicle)
-              - state.form.routes.map(function (r) {
+              ? state.form.routes.map(function (r) {
                   return {
                     id: r.id,
                     material: String(r.material || 'Möl').trim() || 'Möl',
@@ -1959,7 +1959,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
             state.form.site = target.site;
             state.form.vehicle = target.vehicle;
             state.form.routes = Array.isArray(target.routes) && target.routes.length > 0
-              - target.routes.map(function (r, idx) {
+              ? target.routes.map(function (r, idx) {
                   return {
                     id: r.id || ('r-' + idx),
                     material: r.material || 'Möl',
@@ -2378,13 +2378,13 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           btn.addEventListener('click', function () {
             const step = Number(btn.getAttribute('data-step-import-period')) || 0;
             const periods = [
-              '2026-10-01 --' 2026-10-31',
-              '2026-11-01 --' 2026-11-30',
-              '2026-12-01 --' 2026-12-31',
-              '2027-01-01 --' 2027-01-31'
+              '2026-10-01 ? 2026-10-31',
+              ' ? ',
+              ' ? ',
+              ' ? '
             ];
             const idx = periods.indexOf(state.importPeriod);
-            const nextIdx = Math.max(0, Math.min(periods.length ? 1, (idx === -1 ? 2 : idx) + step));
+            const nextIdx = Math.max(0, Math.min(periods.length - 1, (idx === -1 ? 2 : idx) + step));
             state.importPeriod = periods[nextIdx];
             persist();
             render();
