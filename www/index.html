@@ -404,27 +404,27 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
             ...fallback,
             ...parsed,
             expandedStaffPanels: (parsed.expandedStaffPanels && typeof parsed.expandedStaffPanels === 'object')
-              - parsed.expandedStaffPanels
+              ? parsed.expandedStaffPanels
               : fallback.expandedStaffPanels,
             correctionForm: {
               ...fallback.correctionForm,
-              ...((parsed.correctionForm && typeof parsed.correctionForm === 'object') - parsed.correctionForm : {})
+              ...((parsed.correctionForm && typeof parsed.correctionForm === 'object') ? parsed.correctionForm : {})
             },
-            grossCorrections: Array.isArray(parsed.grossCorrections) - parsed.grossCorrections : fallback.grossCorrections,
+            grossCorrections: Array.isArray(parsed.grossCorrections) ? parsed.grossCorrections : fallback.grossCorrections,
             siteLocations: (parsed.siteLocations && typeof parsed.siteLocations === 'object')
-              - parsed.siteLocations
+              ? parsed.siteLocations
               : fallback.siteLocations,
-            sites: Array.isArray(parsed.sites) && parsed.sites.length > 0 - parsed.sites : fallback.sites,
-            catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 - parsed.catalog : fallback.catalog,
-            users: Array.isArray(parsed.users) && parsed.users.length > 0 - parsed.users : fallback.users,
+            sites: Array.isArray(parsed.sites) && parsed.sites.length > 0  ? parsed.sites : fallback.sites,
+            catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0  ? parsed.catalog : fallback.catalog,
+            users: Array.isArray(parsed.users) && parsed.users.length > 0  ? parsed.users : fallback.users,
             form: {
               ...fallback.form,
-              ...((parsed.form && typeof parsed.form === 'object') - parsed.form : {}),
-              routes: Array.isArray(parsed.form && parsed.form.routes) - parsed.form.routes : fallback.form.routes
+              ...((parsed.form && typeof parsed.form === 'object') ? parsed.form : {}),
+              routes: Array.isArray(parsed.form && parsed.form.routes) ? parsed.form.routes : fallback.form.routes
             },
-            logs: Array.isArray(parsed.logs) - parsed.logs : fallback.logs,
-            foremanLogs: Array.isArray(parsed.foremanLogs) - parsed.foremanLogs : fallback.foremanLogs,
-            checklist: Array.isArray(parsed.checklist) - parsed.checklist : fallback.checklist
+            logs: Array.isArray(parsed.logs) ? parsed.logs : fallback.logs,
+            foremanLogs: Array.isArray(parsed.foremanLogs) ? parsed.foremanLogs : fallback.foremanLogs,
+            checklist: Array.isArray(parsed.checklist) ? parsed.checklist : fallback.checklist
           };
         } catch (err) {
           return fallback;
