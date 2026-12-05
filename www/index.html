@@ -41,67 +41,66 @@
       font-variant-numeric: tabular-nums;
     }
   </style>
+
 <style id="timi-safe-area">
-  html, body {
-    margin: 0 !important;
-    padding-top: env(safe-area-inset-top, 24px) !important;
-    padding-bottom: env(safe-area-inset-bottom, 12px) !important;
-    box-sizing: border-box !important;
-    overflow-x: hidden !important;
-  }
+html, body {
+margin: 0 !important;
+padding-top: env(safe-area-inset-top, 24px) !important;
+padding-bottom: env(safe-area-inset-bottom, 12px) !important;
+box-sizing: border-box !important;
+overflow-x: hidden !important;
+}
 
-  /* Innskráning: á fullkomnum stað og algjörlega án lóðrétts skruns */
-  body:not(.logged-in),
-  body:not(.logged-in) #app,
-  body:not(.logged-in) #app > div,
-  body:not(.logged-in) main {
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-    touch-action: none !important;
-  }
+body:not(.logged-in),
+body:not(.logged-in) #app,
+body:not(.logged-in) #app > div,
+body:not(.logged-in) main {
+overflow: hidden !important;
+overscroll-behavior: none !important;
+touch-action: none !important;
+}
 
-  body:not(.logged-in) {
-    height: 100dvh !important;
-  }
+body:not(.logged-in) {
+height: 100dvh !important;
+}
 
-  body:not(.logged-in) #app {
-    min-height: calc(100dvh - env(safe-area-inset-top, 24px) - env(safe-area-inset-bottom, 12px)) !important;
-    max-height: calc(100dvh - env(safe-area-inset-top, 24px) - env(safe-area-inset-bottom, 12px)) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-  }
+body:not(.logged-in) #app {
+min-height: calc(100dvh - env(safe-area-inset-top, 24px) - env(safe-area-inset-bottom, 12px)) !important;
+max-height: calc(100dvh - env(safe-area-inset-top, 24px) - env(safe-area-inset-bottom, 12px)) !important;
+display: flex !important;
+flex-direction: column !important;
+justify-content: center !important;
+padding-top: 0 !important;
+padding-bottom: 0 !important;
+}
 
-  body:not(.logged-in) #app > div {
-    padding: 14px !important;
-    gap: 8px !important;
-  }
+body:not(.logged-in) #app > div {
+padding: 14px !important;
+gap: 8px !important;
+}
 
-  body:not(.logged-in) #app input,
-  body:not(.logged-in) #app button {
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-    touch-action: manipulation !important;
-  }
+body:not(.logged-in) #app input,
+body:not(.logged-in) #app button {
+padding-top: 8px !important;
+padding-bottom: 8px !important;
+touch-action: manipulation !important;
+}
 
-  /* Þegar skráður inn: skrunun leyfð en skrunsvæði minnkað um helming */
-  body.logged-in,
-  body.logged-in #app,
-  body.logged-in #app > div,
-  body.logged-in main {
-    touch-action: pan-y !important;
-    overscroll-behavior: contain !important;
-  }
+body.logged-in,
+body.logged-in #app,
+body.logged-in #app > div,
+body.logged-in main {
+touch-action: pan-y !important;
+overscroll-behavior: contain !important;
+}
 
-  body.logged-in #app {
-    max-height: 65dvh !important;
-    overflow-y: auto !important;
-    padding-top: 4px !important;
-    padding-bottom: 8px !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
+body.logged-in #app {
+max-height: 65dvh !important;
+overflow-y: auto !important;
+padding-top: 4px !important;
+padding-bottom: 8px !important;
+-webkit-overflow-scrolling: touch !important;
+}
 </style>
 </head>
 <body class="min-h-screen bg-[#f5f4f0] text-[#1e293b] antialiased">
@@ -2492,20 +2491,23 @@
       render();
     })();
   </script>
+
 <script id="timi-body-state">
-  (function () {
-    function syncAuthClass() {
-      const text = document.body ? document.body.innerText : '';
-      const hasLogout = /\bÚtskrá\b/i.test(text) || /Skráð\/ur inn sem/i.test(text);
-      document.body.classList.toggle('logged-in', hasLogout);
-    }
-    const obs = new MutationObserver(syncAuthClass);
-    document.addEventListener('DOMContentLoaded', function () {
-      syncAuthClass();
-      obs.observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true });
-    });
-    setInterval(syncAuthClass, 500);
-  })();
+(function () {
+function syncAuthClass() {
+  var text = document.body ? document.body.innerText : '';
+  var hasLogout = /\bÚtskrá\b/i.test(text) || /Skráð\/ur inn sem/i.test(text);
+  document.body.classList.toggle('logged-in', hasLogout);
+}
+document.addEventListener('DOMContentLoaded', function () {
+  syncAuthClass();
+  var target = document.getElementById('app') || document.body;
+  if (target && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncAuthClass).observe(target, { childList: true, subtree: true, characterData: true });
+  }
+});
+setInterval(syncAuthClass, 500);
+})();
 </script>
 </body>
 </html>
