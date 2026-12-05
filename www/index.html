@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>TÃ­mi</title>
+  <title>Tími</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -44,45 +44,47 @@
 <style id="timi-safe-area">
   html, body {
     margin: 0 !important;
-    padding-top: calc(env(safe-area-inset-top, 44px) + 8px) !important;
-    padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 10px) !important;
+    padding-top: calc(env(safe-area-inset-top, 44px) + 6px) !important;
+    padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 8px) !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
   }
 
   /* Innskráning: í miðju og án óþarfa skruns */
-  body:not(.logged-in) .login-screen,
-  body:not(.logged-in) #login-screen,
-  body:not(.logged-in) [data-screen="login"],
-  body:not(.logged-in) .auth-wrapper,
-  body:not(.logged-in) .login-container {
-    min-height: calc(100dvh - env(safe-area-inset-top, 44px) - env(safe-area-inset-bottom, 20px) - 18px) !important;
-    max-height: calc(100dvh - env(safe-area-inset-top, 44px) - env(safe-area-inset-bottom, 20px) - 18px) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
+  body:not(.logged-in) {
     overflow: hidden !important;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    height: 100dvh !important;
   }
 
-  /* Ef innskráning er ekki merkt með sérstökum klasa heldur er fyrsti megin-ramminn sýnilegur */
-  body:not(.logged-in) > div:first-of-type,
-  body:not(.logged-in) main:first-of-type {
-    min-height: calc(100dvh - env(safe-area-inset-top, 44px) - env(safe-area-inset-bottom, 20px) - 18px) !important;
+  body:not(.logged-in) #app {
+    min-height: calc(100dvh - env(safe-area-inset-top, 44px) - env(safe-area-inset-bottom, 20px) - 14px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 44px) - env(safe-area-inset-bottom, 20px) - 14px) !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    overflow: hidden !important;
+  }
+
+  body:not(.logged-in) #app > div {
+    padding: 16px !important;
+    gap: 10px !important;
+  }
+
+  body:not(.logged-in) #app input,
+  body:not(.logged-in) #app button {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
   }
 
   /* Þegar skráður inn: minnka skrunsvæðið um u.þ.b. helming */
-  body.logged-in,
-  body.logged-in main,
-  body.logged-in .app-content,
-  body.logged-in .main-content,
-  body.logged-in [data-logged-in="true"] {
-    max-height: 150dvh !important;
+  body.logged-in #app {
+    max-height: 65dvh !important;
     overflow-y: auto !important;
+    padding-top: 8px !important;
+    padding-bottom: 12px !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 </style>
 </head>
@@ -95,10 +97,10 @@
       const TODAY_ISO = '2026-12-05';
 
       const INITIAL_SITES = [
-        'HÃ³lmsheiÃ°i',
-        'Ãlfsnes',
-        'SundahÃ¶fn',
-        'KÃ¡rahnjÃºkar Vestur',
+        'Hólmsheiði',
+        'Álfsnes',
+        'Sundahöfn',
+        'Kárahnjúkar Vestur',
         'Esjumelar',
         'Reykjanesbraut'
       ];
@@ -108,21 +110,21 @@
           ssn: '010190-2399',
           password: '123',
           role: 'employee',
-          name: 'Haukur MagnÃºsson',
-          jobTitle: 'VÃ©lstjÃ³ri og bÃ­lstjÃ³ri',
+          name: 'Haukur Magnússon',
+          jobTitle: 'Vélstjóri og bílstjóri',
           startDate: '2021-03-15',
           dayRate: '5.450 kr.',
           overtimeRate: '8.950 kr.',
           vacationPercent: '10,17%',
           phone: '555-0194',
           email: 'haukur.magnusson@vaktarljos.is',
-          address: 'BÃ¦jarhraun 12, 220 HafnarfjÃ¶rÃ°ur',
-          defaultSite: 'HÃ³lmsheiÃ°i',
-          favoriteVehicle: 'VÃ¶rubÃ­ll #1 (Scania R500)',
-          union: 'Efling stÃ©ttarfÃ©lag',
-          pensionFund: 'Gildi lÃ­feyrissjÃ³Ã°ur',
-          supplementaryPension: '4% sÃ©reign (Gildi)',
-          collectiveAgreement: 'Almennur kjarasamningur (SA / ASÃ)',
+          address: 'Bæjarhraun 12, 220 Hafnarfjörður',
+          defaultSite: 'Hólmsheiði',
+          favoriteVehicle: 'Vörubíll #1 (Scania R500)',
+          union: 'Efling stéttarfélag',
+          pensionFund: 'Gildi lífeyrissjóður',
+          supplementaryPension: '4% séreign (Gildi)',
+          collectiveAgreement: 'Almennur kjarasamningur (SA / ASÍ)',
           personalTaxCredit: '100%',
           unusedTaxCredit: '0 kr.',
           bankAccount: '0515-26-012345'
@@ -131,21 +133,21 @@
           ssn: '150585-3199',
           password: '123',
           role: 'foreman',
-          name: 'Berglind Ã“lafsdÃ³ttir',
-          jobTitle: 'VerkstjÃ³ri Ã¡ vettvangi',
+          name: 'Berglind �"lafsdóttir',
+          jobTitle: 'Verkstjóri á vettvangi',
           startDate: '2019-08-01',
           dayRate: '6.350 kr.',
           overtimeRate: '10.450 kr.',
           vacationPercent: '10,17%',
           phone: '555-0142',
           email: 'berglind.olafsdottir@vaktarljos.is',
-          address: 'HlÃ­Ã°asmÃ¡ri 8, 201 KÃ³pavogur',
-          defaultSite: 'HÃ³lmsheiÃ°i',
-          favoriteVehicle: 'FlokkabÃ­ll #1 (Sprinter 4x4)',
+          address: 'Hlíðasmári 8, 201 Kópavogur',
+          defaultSite: 'Hólmsheiði',
+          favoriteVehicle: 'Flokkabíll #1 (Sprinter 4x4)',
           union: 'VR',
-          pensionFund: 'LÃ­feyrissjÃ³Ã°ur verslunarmanna',
-          supplementaryPension: '2% sÃ©reign (LÃ­fsverk)',
-          collectiveAgreement: 'Kjarasamningur verkstjÃ³ra',
+          pensionFund: 'Lífeyrissjóður verslunarmanna',
+          supplementaryPension: '2% séreign (Lífsverk)',
+          collectiveAgreement: 'Kjarasamningur verkstjóra',
           personalTaxCredit: '100%',
           unusedTaxCredit: '0 kr.',
           bankAccount: '0133-26-098765'
@@ -154,21 +156,21 @@
           ssn: '221178-4519',
           password: '123',
           role: 'admin',
-          name: 'TÃ³mas KristjÃ¡nsson',
-          jobTitle: 'BÃ³khald og kerfisstjÃ³ri',
+          name: 'Tómas Kristjánsson',
+          jobTitle: 'Bókhald og kerfisstjóri',
           startDate: '2018-01-10',
           dayRate: '6.600 kr.',
           overtimeRate: '10.850 kr.',
           vacationPercent: '10,17%',
           phone: '555-0110',
           email: 'bokhald@vaktarljos.is',
-          address: 'GarÃ°atorg 4, 210 GarÃ°abÃ¦r',
-          defaultSite: 'SundahÃ¶fn',
-          favoriteVehicle: 'FlokkabÃ­ll #2 (Crafter 4Motion)',
-          union: 'FÃ©lag bÃ³kara',
-          pensionFund: 'Birta lÃ­feyrissjÃ³Ã°ur',
-          supplementaryPension: '4% sÃ©reign (Birta)',
-          collectiveAgreement: 'Almennur skrifstofu- og bÃ³khaldssamningur',
+          address: 'Garðatorg 4, 210 Garðabær',
+          defaultSite: 'Sundahöfn',
+          favoriteVehicle: 'Flokkabíll #2 (Crafter 4Motion)',
+          union: 'Félag bókara',
+          pensionFund: 'Birta lífeyrissjóður',
+          supplementaryPension: '4% séreign (Birta)',
+          collectiveAgreement: 'Almennur skrifstofu- og bókhaldssamningur',
           personalTaxCredit: '100%',
           unusedTaxCredit: '0 kr.',
           bankAccount: '0301-26-554433'
@@ -176,21 +178,21 @@
       ];
 
       const SITE_COORDS = {
-        'HÃ³lmsheiÃ°i': { lat: 64.0845, lng: -21.7350 },
-        'Ãlfsnes': { lat: 64.1520, lng: -21.6620 },
-        'SundahÃ¶fn': { lat: 64.1585, lng: -21.8480 },
-        'KÃ¡rahnjÃºkar Vestur': { lat: 64.9760, lng: -15.7920 },
+        'Hólmsheiði': { lat: 64.0845, lng: -21.7350 },
+        'Álfsnes': { lat: 64.1520, lng: -21.6620 },
+        'Sundahöfn': { lat: 64.1585, lng: -21.8480 },
+        'Kárahnjúkar Vestur': { lat: 64.9760, lng: -15.7920 },
         'Esjumelar': { lat: 64.2290, lng: -21.6450 },
         'Reykjanesbraut': { lat: 64.0180, lng: -22.2650 },
-        'GarÃ°abÃ¦r': { lat: 64.0886, lng: -21.9266 },
-        'KÃ³pavogur': { lat: 64.1123, lng: -21.9125 },
-        'HafnarfjÃ¶rÃ°ur': { lat: 64.0671, lng: -21.9377 },
-        'MosfellsbÃ¦r': { lat: 64.1675, lng: -21.6969 },
-        'KeflavÃ­k': { lat: 63.9981, lng: -22.5621 },
+        'Garðabær': { lat: 64.0886, lng: -21.9266 },
+        'Kópavogur': { lat: 64.1123, lng: -21.9125 },
+        'Hafnarfjörður': { lat: 64.0671, lng: -21.9377 },
+        'Mosfellsbær': { lat: 64.1675, lng: -21.6969 },
+        'Keflavík': { lat: 63.9981, lng: -22.5621 },
         'Selfoss': { lat: 63.9331, lng: -20.9971 },
         'Akranes': { lat: 64.3218, lng: -22.0749 },
-        'ÃžorlÃ¡kshÃ¶fn': { lat: 63.8555, lng: -21.3568 },
-        'HveragerÃ°i': { lat: 64.0004, lng: -21.1868 },
+        '�zorlákshöfn': { lat: 63.8555, lng: -21.3568 },
+        'Hveragerði': { lat: 64.0004, lng: -21.1868 },
         'Grafarholt': { lat: 64.1325, lng: -21.7715 }
       };
 
@@ -203,21 +205,21 @@
       }
 
       const INITIAL_CATALOG = [
-        { id: 'cat-1', name: 'GrÃ¶fa #1 (CAT 320)', category: 'GrÃ¶fur', isTruck: false },
-        { id: 'cat-2', name: 'GrÃ¶fa #2 (Volvo EC220)', category: 'GrÃ¶fur', isTruck: false },
-        { id: 'cat-3', name: 'GrÃ¶fa #3 (Komatsu PC210)', category: 'GrÃ¶fur', isTruck: false },
-        { id: 'cat-4', name: 'GrÃ¶fa #4 (Hitachi ZX130)', category: 'GrÃ¶fur', isTruck: false },
-        { id: 'cat-5', name: 'VÃ¶rubÃ­ll #1 (Scania R500)', category: 'VÃ¶rubÃ­lar', isTruck: true },
-        { id: 'cat-6', name: 'VÃ¶rubÃ­ll #2 (Volvo FH16)', category: 'VÃ¶rubÃ­lar', isTruck: true },
-        { id: 'cat-7', name: 'FlokkabÃ­ll #1 (Sprinter 4x4)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-8', name: 'FlokkabÃ­ll #2 (Crafter 4Motion)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-9', name: 'FlokkabÃ­ll #3 (Transit Crew)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-10', name: 'FlokkabÃ­ll #4 (Amarok V6)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-11', name: 'FlokkabÃ­ll #5 (Hilux 4x4)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-12', name: 'FlokkabÃ­ll #6 (Daily 4x4)', category: 'FlokkabÃ­lar', isTruck: false },
-        { id: 'cat-13', name: 'HjÃ³laskÃ³fla #1 (Volvo L90H)', category: 'Fleiri vÃ©lar', isTruck: false },
-        { id: 'cat-14', name: 'Valta #1 (Dynapac CA250)', category: 'Fleiri vÃ©lar', isTruck: false },
-        { id: 'cat-15', name: 'VerkamaÃ°ur', category: 'Vinna og leyfi', isTruck: false },
+        { id: 'cat-1', name: 'Gröfa #1 (CAT 320)', category: 'Gröfur', isTruck: false },
+        { id: 'cat-2', name: 'Gröfa #2 (Volvo EC220)', category: 'Gröfur', isTruck: false },
+        { id: 'cat-3', name: 'Gröfa #3 (Komatsu PC210)', category: 'Gröfur', isTruck: false },
+        { id: 'cat-4', name: 'Gröfa #4 (Hitachi ZX130)', category: 'Gröfur', isTruck: false },
+        { id: 'cat-5', name: 'Vörubíll #1 (Scania R500)', category: 'Vörubílar', isTruck: true },
+        { id: 'cat-6', name: 'Vörubíll #2 (Volvo FH16)', category: 'Vörubílar', isTruck: true },
+        { id: 'cat-7', name: 'Flokkabíll #1 (Sprinter 4x4)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-8', name: 'Flokkabíll #2 (Crafter 4Motion)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-9', name: 'Flokkabíll #3 (Transit Crew)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-10', name: 'Flokkabíll #4 (Amarok V6)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-11', name: 'Flokkabíll #5 (Hilux 4x4)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-12', name: 'Flokkabíll #6 (Daily 4x4)', category: 'Flokkabílar', isTruck: false },
+        { id: 'cat-13', name: 'Hjólaskófla #1 (Volvo L90H)', category: 'Fleiri vélar', isTruck: false },
+        { id: 'cat-14', name: 'Valta #1 (Dynapac CA250)', category: 'Fleiri vélar', isTruck: false },
+        { id: 'cat-15', name: 'Verkamaður', category: 'Vinna og leyfi', isTruck: false },
         { id: 'cat-16', name: 'Veikindi', category: 'Vinna og leyfi', isTruck: false },
         { id: 'cat-17', name: 'Orlof', category: 'Vinna og leyfi', isTruck: false }
       ];
@@ -235,9 +237,9 @@
       }
 
       function getRoleLabel(role) {
-        if (role === 'admin') return 'Admin (BÃ³khald)';
-        if (role === 'foreman') return 'VerkstjÃ³ri';
-        return 'VerkamaÃ°ur';
+        if (role === 'admin') return 'Admin (Bókhald)';
+        if (role === 'foreman') return 'Verkstjóri';
+        return 'Verkamaður';
       }
 
       function defaultState() {
@@ -249,7 +251,7 @@
           foremanTab: 'approvals',
           adminTab: 'overview',
           expandedStaffPanels: {},
-          importPeriod: '2026-12-01 â†’ 2026-12-31',
+          importPeriod: '2026-12-01 �?' 2026-12-31',
           importRawText: '120388-2519;2026-07-03;8\n030592-3901;2026-07-03;9,5',
           correctionForm: {
             employeeSsn: firstUser.ssn,
@@ -261,14 +263,14 @@
           grossCorrections: [
             {
               id: 'corr-1',
-              employeeName: 'Haukur MagnÃºsson',
+              employeeName: 'Haukur Magnússon',
               employeeSsn: '010190-2399',
               dateLabel: '26.10.',
               date: '2026-10-26',
               kind: 'amount',
               grossDelta: 95000,
               note: 'Yfirvinna',
-              createdBy: 'BjÃ¶rk SigurÃ°ardÃ³ttir',
+              createdBy: 'Björk Sigurðardóttir',
               createdAt: '2026-11-20 09:57'
             }
           ],
@@ -278,9 +280,9 @@
           statusNotice: '',
           sites: INITIAL_SITES.slice(),
           siteLocations: {
-            'HÃ³lmsheiÃ°i': 'ReykjavÃ­k / SuÃ°ur',
-            'Ãlfsnes': 'Kjalarnes',
-            'SundahÃ¶fn': 'AusturhÃ¶fn'
+            'Hólmsheiði': 'Reykjavík / Suður',
+            'Álfsnes': 'Kjalarnes',
+            'Sundahöfn': 'Austurhöfn'
           },
           catalog: INITIAL_CATALOG.slice(),
           users: INITIAL_USERS.map(function (u) { return { ...u }; }),
@@ -293,7 +295,7 @@
             routes: [
               {
                 id: 'r-init-1',
-                material: 'MÃ¶l',
+                material: 'Möl',
                 from: INITIAL_SITES[0],
                 to: INITIAL_SITES[1],
                 trips: '1'
@@ -304,26 +306,26 @@
             {
               id: 'log-1',
               date: '2026-12-04',
-              employeeName: 'Haukur MagnÃºsson',
+              employeeName: 'Haukur Magnússon',
               employeeSsn: '010190-2399',
               dayHours: 8,
               overtimeHours: 1.5,
-              site: 'HÃ³lmsheiÃ°i',
-              vehicle: 'VÃ¶rubÃ­ll #1 (Scania R500)',
+              site: 'Hólmsheiði',
+              vehicle: 'Vörubíll #1 (Scania R500)',
               status: 'pending',
               routes: [
-                { id: 'lr-1', material: 'MÃ¶l', from: 'HÃ³lmsheiÃ°i', to: 'Ãlfsnes', trips: 3 }
+                { id: 'lr-1', material: 'Möl', from: 'Hólmsheiði', to: 'Álfsnes', trips: 3 }
               ]
             },
             {
               id: 'log-2',
               date: '2026-12-03',
-              employeeName: 'Haukur MagnÃºsson',
+              employeeName: 'Haukur Magnússon',
               employeeSsn: '010190-2399',
               dayHours: 8,
               overtimeHours: 0,
-              site: 'SundahÃ¶fn',
-              vehicle: 'GrÃ¶fa #1 (CAT 320)',
+              site: 'Sundahöfn',
+              vehicle: 'Gröfa #1 (CAT 320)',
               status: 'approved',
               routes: []
             }
@@ -334,16 +336,16 @@
               date: '2026-12-04',
               dayHours: 8,
               overtimeHours: 1,
-              site: 'HÃ³lmsheiÃ°i',
-              vehicle: 'FlokkabÃ­ll #1 (Sprinter 4x4)',
-              note: 'Eftirlit meÃ° jarÃ°vinnu og vÃ¶rubÃ­laflutningum'
+              site: 'Hólmsheiði',
+              vehicle: 'Flokkabíll #1 (Sprinter 4x4)',
+              note: 'Eftirlit með jarðvinnu og vörubílaflutningum'
             }
           ],
           checklist: [
             {
               id: 'chk-1',
-              title: 'Yfirfara Ã¶ryggisgirÃ°ingu og merkingar Ã¡ svÃ¦Ã°i',
-              location: 'HÃ³lmsheiÃ°i',
+              title: 'Yfirfara öryggisgirðingu og merkingar á svæði',
+              location: 'Hólmsheiði',
               done: false,
               completedAt: '',
               photoName: '',
@@ -351,8 +353,8 @@
             },
             {
               id: 'chk-2',
-              title: 'Athuga efnisbirgÃ°ir og losunartÃ­ma',
-              location: 'Ãlfsnes',
+              title: 'Athuga efnisbirgðir og losunartíma',
+              location: 'Álfsnes',
               done: false,
               completedAt: '',
               photoName: '',
@@ -407,7 +409,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          // Hunsa villu ef geymsla er full eÃ°a Ã³virk
+          // Hunsa villu ef geymsla er full eða óvirk
         }
       }
 
@@ -427,9 +429,9 @@
           return String(c.name || '').trim().toLowerCase() === target;
         });
         if (found) {
-          return Boolean(found.isTruck) || String(found.category || '').trim() === 'VÃ¶rubÃ­lar';
+          return Boolean(found.isTruck) || String(found.category || '').trim() === 'Vörubílar';
         }
-        return target.indexOf('vÃ¶rubÃ­ll') !== -1;
+        return target.indexOf('vörubíll') !== -1;
       }
 
       function formatShortDateLabel(isoDate) {
@@ -442,12 +444,12 @@
 
       function renderStatusBadge(status) {
         if (status === 'approved') {
-          return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">SamÃ¾ykkt</span>';
+          return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Samþykkt</span>';
         }
         if (status === 'rejected') {
-          return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-800">HafnaÃ°</span>';
+          return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-800">Hafnað</span>';
         }
-        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Ã biÃ°</span>';
+        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Í bið</span>';
       }
 
       function syncFormFromDom() {
@@ -494,7 +496,7 @@
       function computeBestRoute(items, startSite) {
         const remaining = (items || []).filter(function (i) { return !i.done; }).slice();
         const orderedStops = [];
-        let currentCoord = SITE_COORDS[startSite] || SITE_COORDS['HÃ³lmsheiÃ°i'];
+        let currentCoord = SITE_COORDS[startSite] || SITE_COORDS['Hólmsheiði'];
         let totalKm = 0;
 
         while (remaining.length > 0) {
@@ -524,8 +526,8 @@
         if (state.hasLoggedToday) return '';
         return `
           <div class="rounded-2xl border border-[#b45309]/25 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="font-bold text-[#1e293b]">Ãminning: Mundu aÃ° skrÃ¡ vinnustundir dagsins (${escapeHtml(TODAY_ISO)}).</div>
-            <button type="button" id="btn-ack-reminder" class="px-3 py-1 rounded-lg bg-[#b45309] text-white font-bold cursor-pointer">StaÃ°festa</button>
+            <div class="font-bold text-[#1e293b]">Áminning: Mundu að skrá vinnustundir dagsins (${escapeHtml(TODAY_ISO)}).</div>
+            <button type="button" id="btn-ack-reminder" class="px-3 py-1 rounded-lg bg-[#b45309] text-white font-bold cursor-pointer">Staðfesta</button>
           </div>
         `;
       }
@@ -538,8 +540,8 @@
         const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
         const startWeekday = (firstDay.getUTCDay() + 6) % 7;
         const monthNames = [
-          'JanÃºar', 'FebrÃºar', 'Mars', 'AprÃ­l', 'MaÃ­', 'JÃºnÃ­',
-          'JÃºlÃ­', 'ÃgÃºst', 'September', 'OktÃ³ber', 'NÃ³vember', 'Desember'
+          'Janúar', 'Febrúar', 'Mars', 'Apríl', 'Maí', 'Júní',
+          'Júlí', 'Ágúst', 'September', 'Október', 'Nóvember', 'Desember'
         ];
 
         const cells = [];
@@ -565,12 +567,12 @@
         return `
           <div class="mt-2 rounded-2xl border border-[#1e293b]/15 bg-white p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">â†</button>
+              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?�</button>
               <div class="text-xs font-extrabold text-[#1e293b]">${monthNames[monthIndex]} ${year}</div>
-              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">â†’</button>
+              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?'</button>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#64748b]">
-              <div>MÃ¡n</div><div>Ãžri</div><div>MiÃ°</div><div>Fim</div><div>FÃ¶s</div><div>Lau</div><div>Sun</div>
+              <div>Mán</div><div>�zri</div><div>Mið</div><div>Fim</div><div>Fös</div><div>Lau</div><div>Sun</div>
             </div>
             <div class="grid grid-cols-7 gap-1">
               ${cells.join('')}
@@ -589,8 +591,8 @@
         return `
           <div class="mt-2 rounded-2xl border border-[#1e293b]/15 bg-white p-3.5 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-[#1e293b]">Veldu tÃ­ma (${numericVal} klst)</span>
-              <button type="button" data-reset-wheel="${fieldName}" class="text-[11px] font-bold text-[#64748b] hover:text-[#1e293b] underline cursor-pointer">NÃºllstilla</button>
+              <span class="text-xs font-extrabold text-[#1e293b]">Veldu tíma (${numericVal} klst)</span>
+              <button type="button" data-reset-wheel="${fieldName}" class="text-[11px] font-bold text-[#64748b] hover:text-[#1e293b] underline cursor-pointer">Núllstilla</button>
             </div>
             <div class="max-h-36 overflow-y-auto rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-1.5 grid grid-cols-4 sm:grid-cols-6 gap-1">
               ${options.map(function (h) {
@@ -634,11 +636,11 @@
           <form id="work-log-form" class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">${state.editingLogId ? 'Breyta vinnuskrÃ¡ningu' : 'NÃ½ tÃ­maskrÃ¡ning'}</h2>
-                <p class="text-xs text-[#64748b]">Smelltu Ã¡ dagsetningu eÃ°a stundir til aÃ° opna dagatal eÃ°a tÃ­maval.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">${state.editingLogId ? 'Breyta vinnuskráningu' : 'Ný tímaskráning'}</h2>
+                <p class="text-xs text-[#64748b]">Smelltu á dagsetningu eða stundir til að opna dagatal eða tímaval.</p>
               </div>
               ${state.editingLogId ? `
-                <button type="button" id="btn-cancel-edit" class="px-3 py-1.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold text-[#1e293b] cursor-pointer">HÃ¦tta viÃ°</button>
+                <button type="button" id="btn-cancel-edit" class="px-3 py-1.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold text-[#1e293b] cursor-pointer">Hætta við</button>
               ` : ''}
             </div>
 
@@ -672,7 +674,7 @@
                     class="flex-1 rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-bold text-[#1e293b] tabular-nums"
                   />
                   <button type="button" id="btn-open-day-wheel" class="px-3.5 py-2.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] hover:bg-[#e7e5e0] text-xs font-bold text-[#1e293b] cursor-pointer">
-                    Velja tÃ­ma
+                    Velja tíma
                   </button>
                 </div>
                 ${state.pickerOpen === 'dayHours' ? renderHourWheelPopover('dayHours', state.form.dayHours) : ''}
@@ -691,7 +693,7 @@
                     class="flex-1 rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-bold text-[#1e293b] tabular-nums"
                   />
                   <button type="button" id="btn-open-overtime-wheel" class="px-3.5 py-2.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] hover:bg-[#e7e5e0] text-xs font-bold text-[#1e293b] cursor-pointer">
-                    Velja tÃ­ma
+                    Velja tíma
                   </button>
                 </div>
                 ${state.pickerOpen === 'overtimeHours' ? renderHourWheelPopover('overtimeHours', state.form.overtimeHours) : ''}
@@ -700,7 +702,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="input-site" class="block text-xs font-semibold text-[#1e293b] mb-1">VerkstaÃ°ur</label>
+                <label for="input-site" class="block text-xs font-semibold text-[#1e293b] mb-1">Verkstaður</label>
                 <select id="input-site" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-semibold text-[#1e293b]">
                   ${state.sites.map(function (s) {
                     return `<option value="${escapeHtml(s)}" ${state.form.site === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
@@ -708,7 +710,7 @@
                 </select>
               </div>
               <div>
-                <label for="input-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">VÃ©l / bÃ­ll / flokkur</label>
+                <label for="input-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">Vél / bíll / flokkur</label>
                 <select id="input-vehicle" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2.5 text-sm font-semibold text-[#1e293b]">
                   ${state.catalog.map(function (c) {
                     return `<option value="${escapeHtml(c.name)}" ${state.form.vehicle === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`;
@@ -721,10 +723,10 @@
               <div class="rounded-2xl border border-[#b45309]/25 bg-[#f5f4f0] p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <h3 class="text-xs font-extrabold text-[#1e293b]">FerÃ°a- og leiÃ°askrÃ¡ning (VÃ¶rubÃ­lar)</h3>
-                    <p class="text-[11px] text-[#64748b]">Efni, upphafsstaÃ°ur, Ã¡fangastaÃ°ur og ferÃ°afjÃ¶ldi.</p>
+                    <h3 class="text-xs font-extrabold text-[#1e293b]">Ferða- og leiðaskráning (Vörubílar)</h3>
+                    <p class="text-[11px] text-[#64748b]">Efni, upphafsstaður, áfangastaður og ferðafjöldi.</p>
                   </div>
-                  <button type="button" id="btn-add-route" class="px-3 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">+ BÃ¦ta viÃ° leiÃ°</button>
+                  <button type="button" id="btn-add-route" class="px-3 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">+ Bæta við leið</button>
                 </div>
                 <div class="space-y-2.5">
                   ${state.form.routes.map(function (r) {
@@ -735,7 +737,7 @@
                           <input type="text" data-route-field="material" value="${escapeHtml(r.material)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-2.5 py-1.5 text-xs font-semibold" />
                         </div>
                         <div>
-                          <label class="block text-[10px] font-bold text-[#64748b] mb-1">FrÃ¡</label>
+                          <label class="block text-[10px] font-bold text-[#64748b] mb-1">Frá</label>
                           <select data-route-field="from" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-2 py-1.5 text-xs font-semibold">
                             ${state.sites.map(function (s) {
                               return `<option value="${escapeHtml(s)}" ${r.from === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
@@ -751,11 +753,11 @@
                           </select>
                         </div>
                         <div>
-                          <label class="block text-[10px] font-bold text-[#64748b] mb-1">FerÃ°ir</label>
+                          <label class="block text-[10px] font-bold text-[#64748b] mb-1">Ferðir</label>
                           <input type="number" min="0" step="1" data-route-field="trips" value="${escapeHtml(r.trips)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-2.5 py-1.5 text-xs font-bold tabular-nums" />
                         </div>
                         <div class="flex justify-end">
-                          <button type="button" data-remove-route="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold cursor-pointer">FjarlÃ¦gja</button>
+                          <button type="button" data-remove-route="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold cursor-pointer">Fjarlægja</button>
                         </div>
                       </div>
                     `;
@@ -768,7 +770,7 @@
               type="submit"
               class="w-full py-3 px-4 rounded-xl bg-[#b45309] text-white text-sm font-bold hover:bg-[#92400e] transition cursor-pointer text-center"
             >
-              ${state.editingLogId ? 'Vista breytingar Ã¡ fÃ¦rslu' : 'Vista tÃ­maskrÃ¡ningu'}
+              ${state.editingLogId ? 'Vista breytingar á færslu' : 'Vista tímaskráningu'}
             </button>
           </form>
         `;
@@ -779,16 +781,16 @@
           <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">SkrÃ¡Ã°ar vinnustundir</h2>
-                <p class="text-xs text-[#64748b]">Yfirlit yfir skrÃ¡ningar og stÃ¶Ã°u samÃ¾ykkta.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Skráðar vinnustundir</h2>
+                <p class="text-xs text-[#64748b]">Yfirlit yfir skráningar og stöðu samþykkta.</p>
               </div>
               <button type="button" id="btn-go-entry-from-logs" class="px-3.5 py-2 rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer">
-                + NÃ½ skrÃ¡ning
+                + Ný skráning
               </button>
             </div>
 
             ${state.logs.length === 0 ? `
-              <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar skrÃ¡ningar komnar enn.</div>
+              <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar skráningar komnar enn.</div>
             ` : `
               <div class="space-y-3">
                 ${state.logs.map(function (log) {
@@ -796,23 +798,23 @@
                     <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 space-y-2">
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="text-xs font-extrabold text-[#1e293b] tabular-nums">
-                          ${escapeHtml(log.date)} Â· ${Number(log.dayHours) || 0} klst dagvinna Â· ${Number(log.overtimeHours) || 0} klst yfirvinna
+                          ${escapeHtml(log.date)} · ${Number(log.dayHours) || 0} klst dagvinna · ${Number(log.overtimeHours) || 0} klst yfirvinna
                         </div>
                         ${renderStatusBadge(log.status)}
                       </div>
                       <div class="text-xs font-semibold text-[#475569]">
-                        ${escapeHtml(log.site)} Â· ${escapeHtml(log.vehicle)}
+                        ${escapeHtml(log.site)} · ${escapeHtml(log.vehicle)}
                       </div>
                       ${Array.isArray(log.routes) && log.routes.length > 0 ? `
                         <div class="text-[11px] text-[#475569] space-y-0.5">
                           ${log.routes.map(function (r) {
-                            return `<div>â€¢ ${escapeHtml(r.material)}: ${escapeHtml(r.from)} â†’ ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferÃ°ir)</div>`;
+                            return `<div>�?� ${escapeHtml(r.material)}: ${escapeHtml(r.from)} �?' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
                           }).join('')}
                         </div>
                       ` : ''}
                       <div class="flex items-center gap-2 pt-1">
                         <button type="button" data-edit-log="${escapeHtml(log.id)}" class="px-3 py-1 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">Breyta</button>
-                        <button type="button" data-delete-log="${escapeHtml(log.id)}" class="px-3 py-1 rounded-lg border border-red-700/20 bg-white text-xs font-bold text-red-700 cursor-pointer">EyÃ°a</button>
+                        <button type="button" data-delete-log="${escapeHtml(log.id)}" class="px-3 py-1 rounded-lg border border-red-700/20 bg-white text-xs font-bold text-red-700 cursor-pointer">Eyða</button>
                       </div>
                     </div>
                   `;
@@ -828,7 +830,7 @@
         return `
           <form id="profile-form" class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
             <div>
-              <h2 class="text-base font-extrabold text-[#1e293b]">MÃ­nar upplÃ½singar</h2>
+              <h2 class="text-base font-extrabold text-[#1e293b]">Mínar upplýsingar</h2>
               <p class="text-xs text-[#64748b]">Kennitala: <span class="font-bold tabular-nums">${escapeHtml(activeUser.ssn)}</span></p>
             </div>
 
@@ -842,7 +844,7 @@
                 <input type="text" id="profile-role" value="${escapeHtml(activeUser.jobTitle)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
-                <label for="profile-phone" class="block text-xs font-semibold text-[#1e293b] mb-1">SÃ­manÃºmer</label>
+                <label for="profile-phone" class="block text-xs font-semibold text-[#1e293b] mb-1">Símanúmer</label>
                 <input type="text" id="profile-phone" value="${escapeHtml(activeUser.phone)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
@@ -850,7 +852,7 @@
                 <input type="text" id="profile-email" value="${escapeHtml(activeUser.email)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
-                <label for="profile-site" class="block text-xs font-semibold text-[#1e293b] mb-1">SjÃ¡lfgefinn verkstaÃ°ur</label>
+                <label for="profile-site" class="block text-xs font-semibold text-[#1e293b] mb-1">Sjálfgefinn verkstaður</label>
                 <select id="profile-site" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold">
                   ${state.sites.map(function (s) {
                     return `<option value="${escapeHtml(s)}" ${activeUser.defaultSite === s ? 'selected' : ''}>${escapeHtml(s)}</option>`;
@@ -858,7 +860,7 @@
                 </select>
               </div>
               <div>
-                <label for="profile-favorite-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">SjÃ¡lfgefin vÃ©l / bÃ­ll</label>
+                <label for="profile-favorite-vehicle" class="block text-xs font-semibold text-[#1e293b] mb-1">Sjálfgefin vél / bíll</label>
                 <select id="profile-favorite-vehicle" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold">
                   ${state.catalog.map(function (c) {
                     return `<option value="${escapeHtml(c.name)}" ${activeUser.favoriteVehicle === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`;
@@ -866,15 +868,15 @@
                 </select>
               </div>
               <div>
-                <label for="profile-union" class="block text-xs font-semibold text-[#1e293b] mb-1">StÃ©ttarfÃ©lag</label>
+                <label for="profile-union" class="block text-xs font-semibold text-[#1e293b] mb-1">Stéttarfélag</label>
                 <input type="text" id="profile-union" value="${escapeHtml(activeUser.union)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
-                <label for="profile-pension-fund" class="block text-xs font-semibold text-[#1e293b] mb-1">LÃ­feyrissjÃ³Ã°ur</label>
+                <label for="profile-pension-fund" class="block text-xs font-semibold text-[#1e293b] mb-1">Lífeyrissjóður</label>
                 <input type="text" id="profile-pension-fund" value="${escapeHtml(activeUser.pensionFund)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
-                <label for="profile-personal-tax-credit" class="block text-xs font-semibold text-[#1e293b] mb-1">PersÃ³nuafslÃ¡ttur</label>
+                <label for="profile-personal-tax-credit" class="block text-xs font-semibold text-[#1e293b] mb-1">Persónuafsláttur</label>
                 <input type="text" id="profile-personal-tax-credit" value="${escapeHtml(activeUser.personalTaxCredit)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-sm font-semibold" />
               </div>
               <div>
@@ -884,7 +886,7 @@
             </div>
 
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer">
-              Vista upplÃ½singar
+              Vista upplýsingar
             </button>
           </form>
         `;
@@ -897,10 +899,10 @@
         const activeForeman = getActiveUser() || state.users[1] || state.users[0];
 
         const tabs = [
-          { id: 'approvals', label: `SamÃ¾ykktir (${pendingLogs.length})` },
+          { id: 'approvals', label: `Samþykktir (${pendingLogs.length})` },
           { id: 'history', label: `Saga (${historyLogs.length})` },
-          { id: 'myHours', label: `MÃ­nir tÃ­mar (${state.foremanLogs.length})` },
-          { id: 'checklist', label: `GÃ¡tlisti (${state.checklist.length})` }
+          { id: 'myHours', label: `Mínir tímar (${state.foremanLogs.length})` },
+          { id: 'checklist', label: `Gátlisti (${state.checklist.length})` }
         ];
 
         let tabContent = '';
@@ -908,11 +910,11 @@
           tabContent = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">Saga afgreiddra fÃ¦rslna</h2>
-                <p class="text-xs text-[#64748b]">HÃ©r er hÃ¦gt aÃ° skoÃ°a, breyta og lagfÃ¦ra samÃ¾ykktar eÃ°a hafnaÃ°ar fÃ¦rslur og halda utan um vinnu verkstjÃ³ra.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Saga afgreiddra færslna</h2>
+                <p class="text-xs text-[#64748b]">Hér er hægt að skoða, breyta og lagfæra samþykktar eða hafnaðar færslur og halda utan um vinnu verkstjóra.</p>
               </div>
               ${historyLogs.length === 0 ? `
-                <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar afgreiddar fÃ¦rslur Ã­ sÃ¶gu enn.</div>
+                <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar afgreiddar færslur í sögu enn.</div>
               ` : `
                 <div class="space-y-3">
                   ${historyLogs.map(function (log) {
@@ -920,7 +922,7 @@
                       <form data-foreman-edit-log="${escapeHtml(log.id)}" class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <div class="text-xs font-extrabold text-[#1e293b]">
-                            ${escapeHtml(log.employeeName || 'StarfsmaÃ°ur')} Â· <span class="tabular-nums">${escapeHtml(log.date)}</span>
+                            ${escapeHtml(log.employeeName || 'Starfsmaður')} · <span class="tabular-nums">${escapeHtml(log.date)}</span>
                           </div>
                           ${renderStatusBadge(log.status)}
                         </div>
@@ -940,10 +942,10 @@
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <div class="flex items-center gap-2">
-                            <button type="button" data-approve-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">SamÃ¾ykkja</button>
+                            <button type="button" data-approve-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">Samþykkja</button>
                             <button type="button" data-reject-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold cursor-pointer">Hafna</button>
                           </div>
-                          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista lagfÃ¦ringu</button>
+                          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista lagfæringu</button>
                         </div>
                       </form>
                     `;
@@ -956,8 +958,8 @@
           tabContent = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">MÃ­nir tÃ­mar sem verkstjÃ³ri (${escapeHtml(activeForeman.name)})</h2>
-                <p class="text-xs text-[#64748b]">SkrÃ¡Ã°u eigin vinnustundir og vettvangsvinnu.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Mínir tímar sem verkstjóri (${escapeHtml(activeForeman.name)})</h2>
+                <p class="text-xs text-[#64748b]">Skráðu eigin vinnustundir og vettvangsvinnu.</p>
               </div>
               <form id="foreman-own-hours-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 rounded-xl bg-[#f5f4f0] p-4 border border-[#1e293b]/10">
                 <input type="date" name="date" value="${escapeHtml(TODAY_ISO)}" class="rounded-lg border border-[#1e293b]/15 bg-white px-3 py-2 text-xs font-bold tabular-nums" />
@@ -968,17 +970,17 @@
                     return `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`;
                   }).join('')}
                 </select>
-                <input type="text" name="note" placeholder="SkÃ½ring / verkefni" class="sm:col-span-3 rounded-lg border border-[#1e293b]/15 bg-white px-3 py-2 text-xs font-semibold" />
-                <button type="submit" class="rounded-lg bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer px-4 py-2">SkrÃ¡ tÃ­ma</button>
+                <input type="text" name="note" placeholder="Skýring / verkefni" class="sm:col-span-3 rounded-lg border border-[#1e293b]/15 bg-white px-3 py-2 text-xs font-semibold" />
+                <button type="submit" class="rounded-lg bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer px-4 py-2">Skrá tíma</button>
               </form>
               ${state.foremanLogs.map(function (f) {
                 return `
                   <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 flex items-center justify-between gap-2">
                     <div>
-                      <div class="text-xs font-extrabold text-[#1e293b] tabular-nums">${escapeHtml(f.date)} Â· ${Number(f.dayHours) + Number(f.overtimeHours)} klst</div>
-                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} Â· ${escapeHtml(f.vehicle)} â€” ${escapeHtml(f.note || '')}</div>
+                      <div class="text-xs font-extrabold text-[#1e293b] tabular-nums">${escapeHtml(f.date)} · ${Number(f.dayHours) + Number(f.overtimeHours)} klst</div>
+                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} · ${escapeHtml(f.vehicle)} �?" ${escapeHtml(f.note || '')}</div>
                     </div>
-                    <button type="button" data-delete-foreman-log="${escapeHtml(f.id)}" class="px-3 py-1.5 rounded-lg border border-red-700/20 bg-red-50 text-xs font-bold text-red-700 cursor-pointer">EyÃ°a</button>
+                    <button type="button" data-delete-foreman-log="${escapeHtml(f.id)}" class="px-3 py-1.5 rounded-lg border border-red-700/20 bg-red-50 text-xs font-bold text-red-700 cursor-pointer">Eyða</button>
                   </div>
                 `;
               }).join('')}
@@ -989,21 +991,21 @@
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-base font-extrabold text-[#1e293b]">GÃ¡tlisti og leiÃ°arbestun</h2>
-                  <p class="text-xs text-[#64748b] tabular-nums">ÃÃ¦tluÃ° heildarleiÃ°: ${routePlan.totalKm} km</p>
+                  <h2 class="text-base font-extrabold text-[#1e293b]">Gátlisti og leiðarbestun</h2>
+                  <p class="text-xs text-[#64748b] tabular-nums">Áætluð heildarleið: ${routePlan.totalKm} km</p>
                 </div>
                 <button type="button" id="btn-refresh-checklist" class="px-3.5 py-2 rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer">
-                  RaÃ°a stystu leiÃ°
+                  Raða stystu leið
                 </button>
               </div>
               <form id="foreman-checklist-form" class="flex flex-wrap gap-2">
-                <input id="checklist-title-input" type="text" placeholder="NÃ½tt atriÃ°i Ã¡ gÃ¡tlista..." class="flex-1 min-w-[180px] rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold text-[#1e293b]" />
+                <input id="checklist-title-input" type="text" placeholder="Nýtt atriði á gátlista..." class="flex-1 min-w-[180px] rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold text-[#1e293b]" />
                 <select id="checklist-location-select" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold text-[#1e293b]">
                   ${Object.keys(SITE_COORDS).map(function (loc) {
                     return `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`;
                   }).join('')}
                 </select>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#1e293b] text-white text-xs font-bold cursor-pointer">BÃ¦ta viÃ°</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Bæta við</button>
               </form>
               <div class="space-y-2">
                 ${state.checklist.map(function (item) {
@@ -1014,14 +1016,14 @@
                           <input type="checkbox" data-toggle-checklist="${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} class="mt-0.5" />
                           <div>
                             <div class="text-xs font-bold text-[#1e293b] ${item.done ? 'line-through opacity-60' : ''}">${escapeHtml(item.title)}</div>
-                            <div class="text-[11px] text-[#64748b]">${escapeHtml(item.location)} ${item.completedAt ? 'Â· LokiÃ° kl. ' + escapeHtml(item.completedAt) : ''}</div>
+                            <div class="text-[11px] text-[#64748b]">${escapeHtml(item.location)} ${item.completedAt ? '· Lokið kl. ' + escapeHtml(item.completedAt) : ''}</div>
                           </div>
                         </label>
                       </div>
                       <div class="flex flex-wrap items-center gap-2 pt-1">
                         <input type="file" accept="image/*" data-checklist-photo="${escapeHtml(item.id)}" class="text-[11px] text-[#475569]" />
                         ${item.photoUrl ? `
-                          <button type="button" data-remove-checklist-photo="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer">FjarlÃ¦gja mynd</button>
+                          <button type="button" data-remove-checklist-photo="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer">Fjarlægja mynd</button>
                         ` : ''}
                       </div>
                       ${item.photoUrl ? `<img src="${item.photoUrl}" alt="${escapeHtml(item.photoName || 'Mynd')}" class="h-24 w-auto rounded-lg border border-[#1e293b]/10 object-cover" />` : ''}
@@ -1035,11 +1037,11 @@
           tabContent = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">SamÃ¾ykktir Ã­ biÃ°</h2>
-                <p class="text-xs text-[#64748b]">Ãžegar fÃ¦rslu er samÃ¾ykkt eÃ°a hafnaÃ° fÃ¦rist hÃºn Ã­ SÃ¶gu.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Samþykktir í bið</h2>
+                <p class="text-xs text-[#64748b]">�zegar færslu er samþykkt eða hafnað færist hún í Sögu.</p>
               </div>
               ${pendingLogs.length === 0 ? `
-                <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar fÃ¦rslur Ã­ biÃ°.</div>
+                <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar færslur í bið.</div>
               ` : `
                 <div class="space-y-3">
                   ${pendingLogs.map(function (log) {
@@ -1047,15 +1049,15 @@
                       <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="space-y-1">
                           <div class="text-xs font-extrabold text-[#1e293b]">
-                            ${escapeHtml(log.employeeName || 'StarfsmaÃ°ur')} Â· <span class="tabular-nums">${escapeHtml(log.date)}</span>
+                            ${escapeHtml(log.employeeName || 'Starfsmaður')} · <span class="tabular-nums">${escapeHtml(log.date)}</span>
                           </div>
                           <div class="text-xs font-semibold text-[#475569] tabular-nums">
-                            ${Number(log.dayHours) || 0} klst dagvinna Â· ${Number(log.overtimeHours) || 0} klst yfirvinna Â· ${escapeHtml(log.site)} Â· ${escapeHtml(log.vehicle)}
+                            ${Number(log.dayHours) || 0} klst dagvinna · ${Number(log.overtimeHours) || 0} klst yfirvinna · ${escapeHtml(log.site)} · ${escapeHtml(log.vehicle)}
                           </div>
                         </div>
                         <div class="flex items-center gap-2">
                           <button type="button" data-approve-log="${escapeHtml(log.id)}" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 cursor-pointer">
-                            SamÃ¾ykkja
+                            Samþykkja
                           </button>
                           <button type="button" data-reject-log="${escapeHtml(log.id)}" class="px-3.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800 cursor-pointer">
                             Hafna
@@ -1072,7 +1074,7 @@
 
         return `
           <div class="space-y-4">
-            <nav aria-label="Valmynd verkstjÃ³ra" class="flex flex-wrap gap-2">
+            <nav aria-label="Valmynd verkstjóra" class="flex flex-wrap gap-2">
               ${tabs.map(function (t) {
                 const active = state.foremanTab === t.id;
                 return `
@@ -1097,11 +1099,11 @@
         const navItems = [
           { id: 'overview', label: 'Yfirlit' },
           { id: 'analytics', label: 'Greining' },
-          { id: 'staff', label: 'StarfsfÃ³lk' },
-          { id: 'approvals', label: 'SamÃ¾ykktir' },
-          { id: 'registrations', label: 'SkrÃ¡ningar' },
+          { id: 'staff', label: 'Starfsfólk' },
+          { id: 'approvals', label: 'Samþykktir' },
+          { id: 'registrations', label: 'Skráningar' },
           { id: 'importFix', label: 'Innflutningur' },
-          { id: 'export', label: 'Ãštflutningur' }
+          { id: 'export', label: '�stflutningur' }
         ];
 
         let sectionHtml = '';
@@ -1111,7 +1113,7 @@
           const totalOver = state.logs.reduce(function (acc, l) { return acc + (Number(l.overtimeHours) || 0); }, 0);
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
-              <h2 class="text-base font-extrabold text-[#1e293b]">Greining og sundurliÃ°un</h2>
+              <h2 class="text-base font-extrabold text-[#1e293b]">Greining og sundurliðun</h2>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="rounded-xl bg-[#f5f4f0] p-4">
                   <div class="text-[11px] font-bold text-[#64748b]">Dagvinna alls</div>
@@ -1122,7 +1124,7 @@
                   <div class="text-lg font-extrabold text-[#b45309] tabular-nums">${totalOver} klst</div>
                 </div>
                 <div class="rounded-xl bg-[#f5f4f0] p-4">
-                  <div class="text-[11px] font-bold text-[#64748b]">HeildarfÃ¦rslur</div>
+                  <div class="text-[11px] font-bold text-[#64748b]">Heildarfærslur</div>
                   <div class="text-lg font-extrabold text-[#1e293b] tabular-nums">${state.logs.length}</div>
                 </div>
               </div>
@@ -1132,22 +1134,22 @@
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-5">
               <div>
-                <h2 class="text-base font-extrabold text-[#1e293b]">StarfsfÃ³lk, kjÃ¶r og upplÃ½singadÃ¡lkar</h2>
-                <p class="text-xs text-[#64748b]">SkrÃ¡Ã°u eÃ°a uppfÃ¦rÃ°u dagvinnu, yfirvinnu og orlofsprÃ³sentu og opnaÃ°u upplÃ½singadÃ¡lka fyrir hvern starfsmann.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Starfsfólk, kjör og upplýsingadálkar</h2>
+                <p class="text-xs text-[#64748b]">Skráðu eða uppfærðu dagvinnu, yfirvinnu og orlofsprósentu og opnaðu upplýsingadálka fyrir hvern starfsmann.</p>
               </div>
 
               <form id="admin-user-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 rounded-2xl bg-[#f5f4f0] p-4 border border-[#1e293b]/10">
                 <input id="admin-user-ssn" type="text" placeholder="Kennitala (10 stafir)" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-bold tabular-nums" />
                 <input id="admin-user-name" type="text" placeholder="Fullt nafn" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold" />
                 <select id="admin-user-role" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-bold">
-                  <option value="employee">VerkamaÃ°ur</option>
-                  <option value="foreman">VerkstjÃ³ri</option>
-                  <option value="admin">Admin (BÃ³khald)</option>
+                  <option value="employee">Verkamaður</option>
+                  <option value="foreman">Verkstjóri</option>
+                  <option value="admin">Admin (Bókhald)</option>
                 </select>
-                <input id="admin-user-password" type="text" value="123" placeholder="LykilorÃ°" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold" />
+                <input id="admin-user-password" type="text" value="123" placeholder="Lykilorð" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold" />
                 <input id="admin-user-day-rate" type="text" placeholder="Dagvinna (t.d. 5.450 kr.)" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold tabular-nums" />
                 <input id="admin-user-overtime-rate" type="text" placeholder="Yfirvinna (t.d. 8.950 kr.)" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold tabular-nums" />
-                <input id="admin-user-vacation-pct" type="text" placeholder="OrlofsprÃ³senta (t.d. 10,17%)" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold tabular-nums" />
+                <input id="admin-user-vacation-pct" type="text" placeholder="Orlofsprósenta (t.d. 10,17%)" class="rounded-xl border border-[#1e293b]/20 bg-white px-3 py-2 text-xs font-semibold tabular-nums" />
                 <button type="submit" class="rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer px-4 py-2">
                   Vista starfsmann
                 </button>
@@ -1162,14 +1164,14 @@
                         <div>
                           <div class="text-sm font-extrabold text-[#1e293b]">${escapeHtml(u.name)} <span class="text-xs font-semibold text-[#64748b]">(${escapeHtml(getRoleLabel(u.role))})</span></div>
                           <div class="text-xs font-semibold text-[#475569] tabular-nums">
-                            Dagvinna: ${escapeHtml(u.dayRate || '5.450 kr.')} Â· Yfirvinna: ${escapeHtml(u.overtimeRate || '8.950 kr.')} Â· Orlof: ${escapeHtml(u.vacationPercent || '10,17%')}
+                            Dagvinna: ${escapeHtml(u.dayRate || '5.450 kr.')} · Yfirvinna: ${escapeHtml(u.overtimeRate || '8.950 kr.')} · Orlof: ${escapeHtml(u.vacationPercent || '10,17%')}
                           </div>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
-                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="info" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">UpplÃ½singar</button>
+                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="info" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">Upplýsingar</button>
                           <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="contact" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">Samskipti</button>
-                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="unions" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">FÃ©lÃ¶g og lÃ­feyrir</button>
-                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="tax" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">StaÃ°greiÃ°sla</button>
+                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="unions" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">Félög og lífeyrir</button>
+                          <button type="button" data-toggle-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="tax" class="px-3 py-1.5 rounded-lg border border-[#1e293b]/15 bg-white text-xs font-bold text-[#1e293b] cursor-pointer">Staðgreiðsla</button>
                         </div>
                       </div>
 
@@ -1188,11 +1190,11 @@
                             <input type="text" readonly value="${escapeHtml(u.ssn)}" class="w-full rounded-lg border border-[#1e293b]/10 bg-[#e7e5e0] px-3 py-1.5 text-xs font-bold tabular-nums" />
                           </div>
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">HÃ³f stÃ¶rf</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Hóf störf</label>
                             <input type="text" name="startDate" value="${escapeHtml(u.startDate)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold tabular-nums" />
                           </div>
                           <div class="sm:col-span-2 flex justify-end">
-                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista upplÃ½singar</button>
+                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista upplýsingar</button>
                           </div>
                         </form>
                       ` : ''}
@@ -1200,7 +1202,7 @@
                       ${openPanel === 'contact' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="contact" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">SÃ­manÃºmer</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Símanúmer</label>
                             <input type="text" name="phone" value="${escapeHtml(u.phone)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
@@ -1224,15 +1226,15 @@
                       ${openPanel === 'unions' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="unions" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">StÃ©ttarfÃ©lag</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Stéttarfélag</label>
                             <input type="text" name="union" value="${escapeHtml(u.union)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">LÃ­feyrissjÃ³Ã°ur</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Lífeyrissjóður</label>
                             <input type="text" name="pensionFund" value="${escapeHtml(u.pensionFund)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">ViÃ°bÃ³tarlÃ­feyrir</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Viðbótarlífeyrir</label>
                             <input type="text" name="supplementaryPension" value="${escapeHtml(u.supplementaryPension)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
@@ -1240,7 +1242,7 @@
                             <input type="text" name="collectiveAgreement" value="${escapeHtml(u.collectiveAgreement)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div class="sm:col-span-2 flex justify-end">
-                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista fÃ©lÃ¶g og lÃ­feyri</button>
+                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista félög og lífeyri</button>
                           </div>
                         </form>
                       ` : ''}
@@ -1248,15 +1250,15 @@
                       ${openPanel === 'tax' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="tax" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">NÃ½ting persÃ³nuafslÃ¡ttar</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nýting persónuafsláttar</label>
                             <input type="text" name="personalTaxCredit" value="${escapeHtml(u.personalTaxCredit)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">Ã“nÃ½ttur afslÃ¡ttur</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">�"nýttur afsláttur</label>
                             <input type="text" name="unusedTaxCredit" value="${escapeHtml(u.unusedTaxCredit)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div class="sm:col-span-2 flex justify-end">
-                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista staÃ°greiÃ°slu</button>
+                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Vista staðgreiðslu</button>
                           </div>
                         </form>
                       ` : ''}
@@ -1269,16 +1271,16 @@
         } else if (state.adminTab === 'approvals') {
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-3">
-              <h2 class="text-base font-extrabold text-[#1e293b]">SamÃ¾ykktir og staÃ°a fÃ¦rslna</h2>
+              <h2 class="text-base font-extrabold text-[#1e293b]">Samþykktir og staða færslna</h2>
               ${state.logs.map(function (log) {
                 return `
                   <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="text-xs font-bold text-[#1e293b]">
-                      ${escapeHtml(log.employeeName || 'StarfsmaÃ°ur')} Â· <span class="tabular-nums">${escapeHtml(log.date)}</span> Â· ${escapeHtml(log.site)} Â· ${escapeHtml(log.vehicle)}
+                      ${escapeHtml(log.employeeName || 'Starfsmaður')} · <span class="tabular-nums">${escapeHtml(log.date)}</span> · ${escapeHtml(log.site)} · ${escapeHtml(log.vehicle)}
                     </div>
                     <div class="flex items-center gap-2">
                       ${renderStatusBadge(log.status)}
-                      <button type="button" data-approve-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">SamÃ¾ykkja</button>
+                      <button type="button" data-approve-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">Samþykkja</button>
                       <button type="button" data-reject-log="${escapeHtml(log.id)}" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold cursor-pointer">Hafna</button>
                     </div>
                   </div>
@@ -1290,11 +1292,11 @@
           sectionHtml = `
             <div class="space-y-5">
               <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
-                <h2 class="text-base font-extrabold text-[#1e293b]">SkrÃ¡ nÃ½jan verkstaÃ°</h2>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Skrá nýjan verkstað</h2>
                 <form id="admin-reg-site-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input id="reg-site-input" type="text" placeholder="Heiti verkstaÃ°ar" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-bold" />
-                  <input id="reg-site-location" type="text" placeholder="StaÃ°setning / svÃ¦Ã°i" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold" />
-                  <button type="submit" class="rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer px-4 py-2">SkrÃ¡ verkstaÃ°</button>
+                  <input id="reg-site-input" type="text" placeholder="Heiti verkstaðar" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-bold" />
+                  <input id="reg-site-location" type="text" placeholder="Staðsetning / svæði" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold" />
+                  <button type="submit" class="rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer px-4 py-2">Skrá verkstað</button>
                 </form>
                 <div class="flex flex-wrap gap-2 pt-1">
                   ${state.sites.map(function (s) {
@@ -1303,7 +1305,7 @@
                       <div class="flex items-center gap-2 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-bold">
                         <span>${escapeHtml(s + loc)}</span>
                         ${state.sites.length > 1 ? `
-                          <button type="button" data-delete-site="${escapeHtml(s)}" class="text-red-700 hover:underline cursor-pointer">EyÃ°a</button>
+                          <button type="button" data-delete-site="${escapeHtml(s)}" class="text-red-700 hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
                     `;
@@ -1312,26 +1314,26 @@
               </div>
 
               <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
-                <h2 class="text-base font-extrabold text-[#1e293b]">SkrÃ¡ vÃ©l, bÃ­l eÃ°a vinnuflokk</h2>
-                <p class="text-xs text-[#64748b]">FerÃ°a- og leiÃ°askrÃ¡ning opnast sjÃ¡lfkrafa fyrir flokkinn VÃ¶rubÃ­lar.</p>
+                <h2 class="text-base font-extrabold text-[#1e293b]">Skrá vél, bíl eða vinnuflokk</h2>
+                <p class="text-xs text-[#64748b]">Ferða- og leiðaskráning opnast sjálfkrafa fyrir flokkinn Vörubílar.</p>
                 <form id="admin-reg-vehicle-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input id="reg-vehicle-name" type="text" placeholder="Heiti vÃ©lar / bÃ­ls" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-bold" />
+                  <input id="reg-vehicle-name" type="text" placeholder="Heiti vélar / bíls" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-bold" />
                   <select id="reg-vehicle-category" class="rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold">
-                    <option value="GrÃ¶fur">GrÃ¶fur</option>
-                    <option value="VÃ¶rubÃ­lar">VÃ¶rubÃ­lar</option>
-                    <option value="FlokkabÃ­lar">FlokkabÃ­lar</option>
-                    <option value="Fleiri vÃ©lar">Fleiri vÃ©lar</option>
+                    <option value="Gröfur">Gröfur</option>
+                    <option value="Vörubílar">Vörubílar</option>
+                    <option value="Flokkabílar">Flokkabílar</option>
+                    <option value="Fleiri vélar">Fleiri vélar</option>
                     <option value="Vinna og leyfi">Vinna og leyfi</option>
                   </select>
-                  <button type="submit" class="rounded-xl bg-[#1e293b] text-white text-xs font-bold hover:bg-[#334155] cursor-pointer px-4 py-2">SkrÃ¡ tÃ¦ki/flokk</button>
+                  <button type="submit" class="rounded-xl bg-[#1e293b] text-white text-xs font-bold hover:bg-[#334155] cursor-pointer px-4 py-2">Skrá tæki/flokk</button>
                 </form>
                 <div class="space-y-2 pt-1">
                   ${state.catalog.map(function (c) {
                     return `
                       <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold">
-                        <span><strong>${escapeHtml(c.name)}</strong> Â· ${escapeHtml(c.category)}</span>
+                        <span><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.category)}</span>
                         ${state.catalog.length > 1 ? `
-                          <button type="button" data-delete-catalog-item="${escapeHtml(c.id)}" class="text-red-700 font-bold hover:underline cursor-pointer">EyÃ°a</button>
+                          <button type="button" data-delete-catalog-item="${escapeHtml(c.id)}" class="text-red-700 font-bold hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
                     `;
@@ -1345,22 +1347,22 @@
             <div class="space-y-5">
               <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h2 class="text-base font-extrabold text-[#1e293b]">Innflutningur &amp; leiÃ°rÃ©ttingar</h2>
+                  <h2 class="text-base font-extrabold text-[#1e293b]">Innflutningur &amp; leiðréttingar</h2>
                   <div class="flex items-center gap-2">
-                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">â†</button>
+                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?�</button>
                     <span class="text-xs font-extrabold tabular-nums">${escapeHtml(state.importPeriod)}</span>
-                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">â†’</button>
+                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�?'</button>
                   </div>
                 </div>
                 <form id="admin-import-form" class="space-y-3">
-                  <label for="admin-import-textarea" class="block text-xs font-bold text-[#64748b]">Flytja inn eldri vinnuskÃ½rslur (kennitala;dagsetning;klst)</label>
+                  <label for="admin-import-textarea" class="block text-xs font-bold text-[#64748b]">Flytja inn eldri vinnuskýrslur (kennitala;dagsetning;klst)</label>
                   <textarea id="admin-import-textarea" rows="4" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] p-3 text-xs font-mono text-[#1e293b]">${escapeHtml(state.importRawText)}</textarea>
                   <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 cursor-pointer">Lesa og flytja inn</button>
                 </form>
               </div>
 
               <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
-                <h3 class="text-sm font-extrabold text-[#1e293b]">LeiÃ°rÃ©ttingar Ã¡ brÃºttÃ³launum</h3>
+                <h3 class="text-sm font-extrabold text-[#1e293b]">Leiðréttingar á brúttólaunum</h3>
                 <form id="admin-gross-correction-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
                   <div>
                     <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nafn</label>
@@ -1377,20 +1379,20 @@
                   <div>
                     <label class="block text-[11px] font-bold text-[#64748b] mb-1">Tegund</label>
                     <div class="grid grid-cols-2 gap-1">
-                      <button type="button" data-corr-kind="amount" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'amount' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">UpphÃ¦Ã°</button>
-                      <button type="button" data-corr-kind="hours" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'hours' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">TÃ­mar</button>
+                      <button type="button" data-corr-kind="amount" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'amount' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Upphæð</button>
+                      <button type="button" data-corr-kind="hours" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${state.correctionForm.kind === 'hours' ? 'bg-[#1e293b] text-white' : 'bg-[#f5f4f0] text-[#1e293b]'}">Tímar</button>
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-[#64748b] mb-1">UpphÃ¦Ã° brÃºttÃ³ (+/- kr.)</label>
+                    <label class="block text-[11px] font-bold text-[#64748b] mb-1">Upphæð brúttó (+/- kr.)</label>
                     <input id="corr-gross-delta" type="number" step="100" value="${escapeHtml(state.correctionForm.grossDelta)}" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-bold tabular-nums" />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-[#64748b] mb-1">SkÃ½ring</label>
-                    <input id="corr-note-input" type="text" value="${escapeHtml(state.correctionForm.note)}" placeholder="SkÃ½ring" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold" />
+                    <label class="block text-[11px] font-bold text-[#64748b] mb-1">Skýring</label>
+                    <input id="corr-note-input" type="text" value="${escapeHtml(state.correctionForm.note)}" placeholder="Skýring" class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] px-3 py-2 text-xs font-semibold" />
                   </div>
                   <div class="sm:col-span-5 flex justify-end">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer">SkrÃ¡ leiÃ°rÃ©ttingu</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#b45309] text-white text-xs font-bold hover:bg-[#92400e] cursor-pointer">Skrá leiðréttingu</button>
                   </div>
                 </form>
 
@@ -1400,11 +1402,11 @@
                     return `
                       <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] px-3.5 py-2.5 text-xs">
                         <div>
-                          <strong>${escapeHtml(c.employeeName)}</strong> Â· <span class="tabular-nums">${escapeHtml(c.dateLabel || c.date)}</span> Â·
-                          <span class="font-bold text-emerald-700 tabular-nums">${sign}${Number(c.grossDelta).toLocaleString('is-IS')} kr.</span> Â·
+                          <strong>${escapeHtml(c.employeeName)}</strong> · <span class="tabular-nums">${escapeHtml(c.dateLabel || c.date)}</span> ·
+                          <span class="font-bold text-emerald-700 tabular-nums">${sign}${Number(c.grossDelta).toLocaleString('is-IS')} kr.</span> ·
                           <span>${escapeHtml(c.note)}</span>
                         </div>
-                        <button type="button" data-delete-gross-correction="${escapeHtml(c.id)}" class="px-3 py-1 rounded-lg border border-red-700/20 bg-white text-red-700 font-bold cursor-pointer">EyÃ°a</button>
+                        <button type="button" data-delete-gross-correction="${escapeHtml(c.id)}" class="px-3 py-1 rounded-lg border border-red-700/20 bg-white text-red-700 font-bold cursor-pointer">Eyða</button>
                       </div>
                     `;
                   }).join('')}
@@ -1417,7 +1419,7 @@
             state.logs.map(function (l) {
               return [
                 l.date,
-                l.employeeName || 'StarfsmaÃ°ur',
+                l.employeeName || 'Starfsmaður',
                 l.site,
                 l.vehicle,
                 Number(l.dayHours) || 0,
@@ -1429,7 +1431,7 @@
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-extrabold text-[#1e293b]">Ãštflutningur fyrir launakerfi (CSV)</h2>
+                <h2 class="text-base font-extrabold text-[#1e293b]">�stflutningur fyrir launakerfi (CSV)</h2>
                 <button type="button" id="btn-copy-export" class="px-3.5 py-2 rounded-xl bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Afrita CSV</button>
               </div>
               <textarea id="admin-export-csv" rows="6" readonly class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] p-3 text-xs font-mono text-[#1e293b]">${escapeHtml(csvLines.join('\n'))}</textarea>
@@ -1438,18 +1440,18 @@
         } else {
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
-              <h2 class="text-base font-extrabold text-[#1e293b]">Yfirlit bÃ³khalds og reksturs</h2>
+              <h2 class="text-base font-extrabold text-[#1e293b]">Yfirlit bókhalds og reksturs</h2>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="rounded-xl bg-[#f5f4f0] p-4">
                   <div class="text-[11px] font-bold text-[#64748b]">Starfsmenn</div>
                   <div class="text-lg font-extrabold text-[#1e293b] tabular-nums">${state.users.length}</div>
                 </div>
                 <div class="rounded-xl bg-[#f5f4f0] p-4">
-                  <div class="text-[11px] font-bold text-[#64748b]">VerkstaÃ°ir</div>
+                  <div class="text-[11px] font-bold text-[#64748b]">Verkstaðir</div>
                   <div class="text-lg font-extrabold text-[#1e293b] tabular-nums">${state.sites.length}</div>
                 </div>
                 <div class="rounded-xl bg-[#f5f4f0] p-4">
-                  <div class="text-[11px] font-bold text-[#64748b]">VÃ©lar &amp; flokkar</div>
+                  <div class="text-[11px] font-bold text-[#64748b]">Vélar &amp; flokkar</div>
                   <div class="text-lg font-extrabold text-[#1e293b] tabular-nums">${state.catalog.length}</div>
                 </div>
               </div>
@@ -1492,9 +1494,9 @@
         return `
           <div class="max-w-md mx-auto rounded-2xl border border-[#1e293b]/15 bg-white p-6 sm:p-8 space-y-5">
             <div class="space-y-1">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-[#b45309]">TÃ­mi</div>
-              <h1 class="text-xl font-extrabold text-[#1e293b]">InnskrÃ¡ning</h1>
-              <p class="text-xs text-[#64748b]">SlÃ¡Ã°u inn kennitÃ¶lu og lykilorÃ° (prufulykilorÃ°: 123).</p>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-[#b45309]">Tími</div>
+              <h1 class="text-xl font-extrabold text-[#1e293b]">Innskráning</h1>
+              <p class="text-xs text-[#64748b]">Sláðu inn kennitölu og lykilorð (prufulykilorð: 123).</p>
             </div>
 
             ${state.loginError ? `
@@ -1514,7 +1516,7 @@
                 />
               </div>
               <div>
-                <label for="login-password" class="block text-xs font-semibold text-[#1e293b] mb-1">LykilorÃ°</label>
+                <label for="login-password" class="block text-xs font-semibold text-[#1e293b] mb-1">Lykilorð</label>
                 <input
                   type="password"
                   id="login-password"
@@ -1526,12 +1528,12 @@
                 type="submit"
                 class="w-full py-3 px-4 rounded-xl bg-[#b45309] text-white text-sm font-bold hover:bg-[#92400e] transition cursor-pointer text-center"
               >
-                SkrÃ¡ inn
+                Skrá inn
               </button>
             </form>
 
             <div class="pt-3 border-t border-[#1e293b]/10 space-y-2">
-              <div class="text-[11px] font-bold text-[#64748b]">FlÃ½ti-innskrÃ¡ning prufuaÃ°ganga:</div>
+              <div class="text-[11px] font-bold text-[#64748b]">Flýti-innskráning prufuaðganga:</div>
               <div class="flex flex-wrap gap-2">
                 ${state.users.map(function (u) {
                   return `
@@ -1580,9 +1582,9 @@
           <div class="space-y-5">
             <header class="rounded-2xl border border-[#1e293b]/12 bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-extrabold uppercase tracking-wider text-[#b45309]">TÃ­mi</div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#b45309]">Tími</div>
                 <div class="text-sm font-extrabold text-[#1e293b]">
-                  ${escapeHtml(user.name)} Â· <span class="text-xs font-semibold text-[#64748b]">${escapeHtml(getRoleLabel(user.role))}</span>
+                  ${escapeHtml(user.name)} · <span class="text-xs font-semibold text-[#64748b]">${escapeHtml(getRoleLabel(user.role))}</span>
                 </div>
               </div>
               <button
@@ -1590,7 +1592,7 @@
                 id="btn-logout"
                 class="px-3.5 py-2 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] hover:bg-[#e7e5e0] text-xs font-bold text-[#1e293b] transition cursor-pointer"
               >
-                ÃštskrÃ¡
+                �stskrá
               </button>
             </header>
 
@@ -1605,9 +1607,9 @@
               <div>${renderReminderBanner()}</div>
               <nav aria-label="Valmynd starfsmanns" class="flex flex-wrap gap-2">
                 ${[
-                  { id: 'entry', label: 'TÃ­maskrÃ¡ning' },
-                  { id: 'logs', label: `SkrÃ¡ningar (${state.logs.length})` },
-                  { id: 'profile', label: 'MÃ­nar upplÃ½singar' }
+                  { id: 'entry', label: 'Tímaskráning' },
+                  { id: 'logs', label: `Skráningar (${state.logs.length})` },
+                  { id: 'profile', label: 'Mínar upplýsingar' }
                 ].map(function (t) {
                   const active = state.activeTab === t.id;
                   return `
@@ -1647,14 +1649,14 @@
               return normalizeSsn(u.ssn) === normSsn && String(u.password) === passVal;
             });
             if (!match) {
-              state.loginError = 'Rangt lykilorÃ° eÃ°a kennitala fannst ekki.';
+              state.loginError = 'Rangt lykilorð eða kennitala fannst ekki.';
               render();
               return;
             }
             state.loginError = '';
             state.currentUserSsn = match.ssn;
-            state.form.site = match.defaultSite || state.sites[0] || 'HÃ³lmsheiÃ°i';
-            state.form.vehicle = match.favoriteVehicle || (state.catalog[0] && state.catalog[0].name) || 'VerkamaÃ°ur';
+            state.form.site = match.defaultSite || state.sites[0] || 'Hólmsheiði';
+            state.form.vehicle = match.favoriteVehicle || (state.catalog[0] && state.catalog[0].name) || 'Verkamaður';
             state.statusNotice = `Velkomin/n, ${match.name}.`;
             persist();
             render();
@@ -1668,9 +1670,9 @@
             if (!found) return;
             state.loginError = '';
             state.currentUserSsn = found.ssn;
-            state.form.site = found.defaultSite || state.sites[0] || 'HÃ³lmsheiÃ°i';
-            state.form.vehicle = found.favoriteVehicle || (state.catalog[0] && state.catalog[0].name) || 'VerkamaÃ°ur';
-            state.statusNotice = `SkrÃ¡Ã°/ur inn sem ${found.name}.`;
+            state.form.site = found.defaultSite || state.sites[0] || 'Hólmsheiði';
+            state.form.vehicle = found.favoriteVehicle || (state.catalog[0] && state.catalog[0].name) || 'Verkamaður';
+            state.statusNotice = `Skráð/ur inn sem ${found.name}.`;
             persist();
             render();
           });
@@ -1821,9 +1823,9 @@
             syncFormFromDom();
             state.form.routes.push({
               id: 'r-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-              material: 'MÃ¶l',
-              from: state.sites[0] || 'HÃ³lmsheiÃ°i',
-              to: state.sites[1] || state.sites[0] || 'Ãlfsnes',
+              material: 'Möl',
+              from: state.sites[0] || 'Hólmsheiði',
+              to: state.sites[1] || state.sites[0] || 'Álfsnes',
               trips: '1'
             });
             render();
@@ -1853,7 +1855,7 @@
               ? state.form.routes.map(function (r) {
                   return {
                     id: r.id,
-                    material: String(r.material || 'MÃ¶l').trim() || 'MÃ¶l',
+                    material: String(r.material || 'Möl').trim() || 'Möl',
                     from: r.from || state.sites[0],
                     to: r.to || state.sites[0],
                     trips: Math.max(0, Number(r.trips) || 0)
@@ -1875,7 +1877,7 @@
                 };
               });
               state.editingLogId = null;
-              state.statusNotice = 'VinnuskrÃ¡ning uppfÃ¦rÃ°.';
+              state.statusNotice = 'Vinnuskráning uppfærð.';
             } else {
               state.logs.unshift({
                 id: 'log-' + Date.now(),
@@ -1890,7 +1892,7 @@
                 routes: cleanRoutes
               });
               if (dateVal === TODAY_ISO) state.hasLoggedToday = true;
-              state.statusNotice = 'VinnuskrÃ¡ning vistuÃ°.';
+              state.statusNotice = 'Vinnuskráning vistuð.';
             }
 
             state.pickerOpen = null;
@@ -1932,13 +1934,13 @@
               ? target.routes.map(function (r, idx) {
                   return {
                     id: r.id || ('r-' + idx),
-                    material: r.material || 'MÃ¶l',
+                    material: r.material || 'Möl',
                     from: r.from || state.sites[0],
                     to: r.to || state.sites[0],
                     trips: String(r.trips != null ? r.trips : '1')
                   };
                 })
-              : [{ id: 'r-1', material: 'MÃ¶l', from: state.sites[0], to: state.sites[1] || state.sites[0], trips: '1' }];
+              : [{ id: 'r-1', material: 'Möl', from: state.sites[0], to: state.sites[1] || state.sites[0], trips: '1' }];
             state.activeTab = 'entry';
             render();
           });
@@ -1949,7 +1951,7 @@
             const logId = btn.getAttribute('data-delete-log');
             state.logs = state.logs.filter(function (l) { return l.id !== logId; });
             if (state.editingLogId === logId) state.editingLogId = null;
-            state.statusNotice = 'VinnuskrÃ¡ningu eytt.';
+            state.statusNotice = 'Vinnuskráningu eytt.';
             persist();
             render();
           });
@@ -1975,7 +1977,7 @@
             if (vehSel && vehSel.value) activeUser.favoriteVehicle = vehSel.value;
             state.form.site = activeUser.defaultSite;
             state.form.vehicle = activeUser.favoriteVehicle;
-            state.statusNotice = 'UpplÃ½singar vistaÃ°ar.';
+            state.statusNotice = 'Upplýsingar vistaðar.';
             persist();
             render();
           });
@@ -1995,7 +1997,7 @@
             state.logs = state.logs.map(function (l) {
               return l.id === logId ? { ...l, status: 'approved' } : l;
             });
-            state.statusNotice = 'FÃ¦rsla samÃ¾ykkt og fÃ¦rÃ° Ã­ SÃ¶gu.';
+            state.statusNotice = 'Færsla samþykkt og færð í Sögu.';
             persist();
             render();
           });
@@ -2007,7 +2009,7 @@
             state.logs = state.logs.map(function (l) {
               return l.id === logId ? { ...l, status: 'rejected' } : l;
             });
-            state.statusNotice = 'FÃ¦rslu hafnaÃ° og fÃ¦rÃ° Ã­ SÃ¶gu.';
+            state.statusNotice = 'Færslu hafnað og færð í Sögu.';
             persist();
             render();
           });
@@ -2031,7 +2033,7 @@
                 vehicle: (vehSelect && vehSelect.value) || l.vehicle
               };
             });
-            state.statusNotice = 'LagfÃ¦ring Ã­ SÃ¶gu vistuÃ°.';
+            state.statusNotice = 'Lagfæring í Sögu vistuð.';
             persist();
             render();
           });
@@ -2060,11 +2062,11 @@
               date: (dEl && dEl.value) || TODAY_ISO,
               dayHours: Math.max(0, Number(dayEl ? dayEl.value : 8) || 0),
               overtimeHours: Math.max(0, Number(overEl ? overEl.value : 0) || 0),
-              site: (siteEl && siteEl.value) || state.sites[0] || 'HÃ³lmsheiÃ°i',
-              vehicle: 'FlokkabÃ­ll #1 (Sprinter 4x4)',
+              site: (siteEl && siteEl.value) || state.sites[0] || 'Hólmsheiði',
+              vehicle: 'Flokkabíll #1 (Sprinter 4x4)',
               note: noteEl ? String(noteEl.value || '').trim() : ''
             });
-            state.statusNotice = 'TÃ­mar verkstjÃ³ra skrÃ¡Ã°ir.';
+            state.statusNotice = 'Tímar verkstjóra skráðir.';
             persist();
             render();
           });
@@ -2081,7 +2083,7 @@
             state.checklist.unshift({
               id: 'chk-' + Date.now(),
               title,
-              location: (locEl && locEl.value) || 'HÃ³lmsheiÃ°i',
+              location: (locEl && locEl.value) || 'Hólmsheiði',
               done: false,
               completedAt: ''
             });
@@ -2113,7 +2115,7 @@
             const plan = computeBestRoute(state.checklist, state.form.site);
             const doneItems = state.checklist.filter(function (i) { return i.done; });
             state.checklist = plan.orderedStops.concat(doneItems);
-            state.statusNotice = `GÃ¡tlisti raÃ°aÃ°ur eftir stystu leiÃ° (${plan.totalKm} km).`;
+            state.statusNotice = `Gátlisti raðaður eftir stystu leið (${plan.totalKm} km).`;
             persist();
             render();
           });
@@ -2177,7 +2179,7 @@
             const formattedSsn = formatSsn(normSsn);
             const name = nameEl ? String(nameEl.value || '').trim() : '';
             if (normSsn.length !== 10 || !name) {
-              state.statusNotice = 'SlÃ¡Ã°u inn 10 stafa kennitÃ¶lu og nafn.';
+              state.statusNotice = 'Sláðu inn 10 stafa kennitölu og nafn.';
               render();
               return;
             }
@@ -2200,32 +2202,32 @@
                 vacationPercent,
                 password
               };
-              state.statusNotice = `UpplÃ½singar fyrir ${name} uppfÃ¦rÃ°ar.`;
+              state.statusNotice = `Upplýsingar fyrir ${name} uppfærðar.`;
             } else {
               state.users.push({
                 ssn: formattedSsn,
                 password,
                 role,
                 name,
-                jobTitle: 'StarfsmaÃ°ur',
+                jobTitle: 'Starfsmaður',
                 startDate: TODAY_ISO,
                 dayRate,
                 overtimeRate,
                 vacationPercent,
                 phone: '555-0100',
                 email: 'starfsmadur@vaktarljos.is',
-                address: 'ReykjavÃ­k',
-                defaultSite: state.sites[0] || 'HÃ³lmsheiÃ°i',
-                favoriteVehicle: (state.catalog[0] && state.catalog[0].name) || 'VerkamaÃ°ur',
-                union: 'Efling stÃ©ttarfÃ©lag',
-                pensionFund: 'Gildi lÃ­feyrissjÃ³Ã°ur',
-                supplementaryPension: '4% sÃ©reign',
+                address: 'Reykjavík',
+                defaultSite: state.sites[0] || 'Hólmsheiði',
+                favoriteVehicle: (state.catalog[0] && state.catalog[0].name) || 'Verkamaður',
+                union: 'Efling stéttarfélag',
+                pensionFund: 'Gildi lífeyrissjóður',
+                supplementaryPension: '4% séreign',
                 collectiveAgreement: 'Almennur kjarasamningur',
                 personalTaxCredit: '100%',
                 unusedTaxCredit: '0 kr.',
                 bankAccount: '0515-26-000000'
               });
-              state.statusNotice = `NÃ½r starfsmaÃ°ur ${name} skrÃ¡Ã°ur.`;
+              state.statusNotice = `Nýr starfsmaður ${name} skráður.`;
             }
 
             persist();
@@ -2276,7 +2278,7 @@
               targetUser.unusedTaxCredit = readField('unusedTaxCredit');
             }
 
-            state.statusNotice = `VistaÃ° fyrir ${targetUser.name}.`;
+            state.statusNotice = `Vistað fyrir ${targetUser.name}.`;
             persist();
             render();
           });
@@ -2295,7 +2297,7 @@
             }
             const loc = locInput ? String(locInput.value || '').trim() : '';
             if (loc) state.siteLocations[name] = loc;
-            state.statusNotice = `VerkstaÃ°ur "${name}" skrÃ¡Ã°ur.`;
+            state.statusNotice = `Verkstaður "${name}" skráður.`;
             persist();
             render();
           });
@@ -2307,7 +2309,7 @@
             if (!siteName || state.sites.length <= 1) return;
             state.sites = state.sites.filter(function (s) { return s !== siteName; });
             if (state.form.site === siteName) state.form.site = state.sites[0];
-            state.statusNotice = `VerkstaÃ°num "${siteName}" eytt.`;
+            state.statusNotice = `Verkstaðnum "${siteName}" eytt.`;
             persist();
             render();
           });
@@ -2321,14 +2323,14 @@
             const catEl = document.getElementById('reg-vehicle-category');
             const name = nameEl ? String(nameEl.value || '').trim() : '';
             if (!name) return;
-            const category = (catEl && catEl.value) || 'Fleiri vÃ©lar';
+            const category = (catEl && catEl.value) || 'Fleiri vélar';
             state.catalog.push({
               id: 'cat-' + Date.now(),
               name,
               category,
-              isTruck: category === 'VÃ¶rubÃ­lar'
+              isTruck: category === 'Vörubílar'
             });
-            state.statusNotice = `"${name}" skrÃ¡Ã° Ã­ flokkinn ${category}.`;
+            state.statusNotice = `"${name}" skráð í flokkinn ${category}.`;
             persist();
             render();
           });
@@ -2348,10 +2350,10 @@
           btn.addEventListener('click', function () {
             const step = Number(btn.getAttribute('data-step-import-period')) || 0;
             const periods = [
-              '2026-10-01 â†’ 2026-10-31',
-              '2026-11-01 â†’ 2026-11-30',
-              '2026-12-01 â†’ 2026-12-31',
-              '2027-01-01 â†’ 2027-01-31'
+              '2026-10-01 �?' 2026-10-31',
+              '2026-11-01 �?' 2026-11-30',
+              '2026-12-01 �?' 2026-12-31',
+              '2027-01-01 �?' 2027-01-31'
             ];
             const idx = periods.indexOf(state.importPeriod);
             const nextIdx = Math.max(0, Math.min(periods.length - 1, (idx === -1 ? 2 : idx) + step));
@@ -2380,18 +2382,18 @@
               state.logs.unshift({
                 id: 'log-imp-' + Date.now() + '-' + added,
                 date,
-                employeeName: matchedUser ? matchedUser.name : ('StarfsmaÃ°ur ' + ssn),
+                employeeName: matchedUser ? matchedUser.name : ('Starfsmaður ' + ssn),
                 employeeSsn: ssn,
                 dayHours: hours,
                 overtimeHours: 0,
-                site: state.sites[0] || 'HÃ³lmsheiÃ°i',
-                vehicle: 'VerkamaÃ°ur',
+                site: state.sites[0] || 'Hólmsheiði',
+                vehicle: 'Verkamaður',
                 status: 'approved',
                 routes: []
               });
               added++;
             });
-            state.statusNotice = `Flutti inn ${added} fÃ¦rslur.`;
+            state.statusNotice = `Flutti inn ${added} færslur.`;
             persist();
             render();
           });
@@ -2427,18 +2429,18 @@
 
             state.grossCorrections.unshift({
               id: 'corr-' + Date.now(),
-              employeeName: userMatch ? userMatch.name : 'StarfsmaÃ°ur',
+              employeeName: userMatch ? userMatch.name : 'Starfsmaður',
               employeeSsn: ssn,
               dateLabel: formatShortDateLabel(date),
               date,
               kind: state.correctionForm.kind,
               grossDelta,
-              note: note || (state.correctionForm.kind === 'hours' ? 'TÃ­maleiÃ°rÃ©tting' : 'BrÃºttÃ³leiÃ°rÃ©tting'),
+              note: note || (state.correctionForm.kind === 'hours' ? 'Tímaleiðrétting' : 'Brúttóleiðrétting'),
               createdBy: (getActiveUser() && getActiveUser().name) || 'Admin',
               createdAt: `${TODAY_ISO} ${formatCurrentTime().slice(0, 5)}`
             });
 
-            state.statusNotice = 'LeiÃ°rÃ©tting skrÃ¡Ã°.';
+            state.statusNotice = 'Leiðrétting skráð.';
             persist();
             render();
           });
@@ -2448,7 +2450,7 @@
           btn.addEventListener('click', function () {
             const cid = btn.getAttribute('data-delete-gross-correction');
             state.grossCorrections = state.grossCorrections.filter(function (c) { return c.id !== cid; });
-            state.statusNotice = 'LeiÃ°rÃ©ttingu eytt.';
+            state.statusNotice = 'Leiðréttingu eytt.';
             persist();
             render();
           });
@@ -2462,9 +2464,9 @@
             ta.select();
             try {
               document.execCommand('copy');
-              state.statusNotice = 'CSV afritaÃ° Ã¡ klippiborÃ°.';
+              state.statusNotice = 'CSV afritað á klippiborð.';
             } catch (err) {
-              state.statusNotice = 'Ekki tÃ³kst aÃ° afrita sjÃ¡lfkrafa.';
+              state.statusNotice = 'Ekki tókst að afrita sjálfkrafa.';
             }
             render();
           });
@@ -2474,5 +2476,20 @@
       render();
     })();
   </script>
+<script id="timi-body-state">
+  (function () {
+    function syncAuthClass() {
+      const text = document.body ? document.body.innerText : '';
+      const hasLogout = /\bÚtskrá\b/i.test(text) || /Skráð\/ur inn sem/i.test(text);
+      document.body.classList.toggle('logged-in', hasLogout);
+    }
+    const obs = new MutationObserver(syncAuthClass);
+    document.addEventListener('DOMContentLoaded', function () {
+      syncAuthClass();
+      obs.observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true });
+    });
+    setInterval(syncAuthClass, 500);
+  })();
+</script>
 </body>
 </html>
