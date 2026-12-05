@@ -161,7 +161,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           ssn: '150585-3199',
           password: '123',
           role: 'foreman',
-          name: 'Berglind �"lafsdóttir',
+          name: 'Berglind -"lafsdóttir',
           jobTitle: 'Verkstjóri á vettvangi',
           startDate: '2019-08-01',
           dayRate: '6.350 kr.',
@@ -219,7 +219,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
         'Keflavík': { lat: 63.9981, lng: -22.5621 },
         'Selfoss': { lat: 63.9331, lng: -20.9971 },
         'Akranes': { lat: 64.3218, lng: -22.0749 },
-        '�zorlákshöfn': { lat: 63.8555, lng: -21.3568 },
+        '-zorlákshöfn': { lat: 63.8555, lng: -21.3568 },
         'Hveragerði': { lat: 64.0004, lng: -21.1868 },
         'Grafarholt': { lat: 64.1325, lng: -21.7715 }
       };
@@ -279,7 +279,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           foremanTab: 'approvals',
           adminTab: 'overview',
           expandedStaffPanels: {},
-          importPeriod: '2026-12-01 �-' 2026-12-31',
+          importPeriod: '2026-12-01 --' 2026-12-31',
           importRawText: '120388-2519;2026-07-03;8\n030592-3901;2026-07-03;9,5',
           correctionForm: {
             employeeSsn: firstUser.ssn,
@@ -595,12 +595,12 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
         return `
           <div class="mt-2 rounded-2xl border border-[#1e293b]/15 bg-white p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-�</button>
+              <button type="button" data-step-month="-1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">---</button>
               <div class="text-xs font-extrabold text-[#1e293b]">${monthNames[monthIndex]} ${year}</div>
-              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-'</button>
+              <button type="button" data-step-month="1" class="px-2.5 py-1 rounded-lg bg-[#f5f4f0] text-xs font-bold cursor-pointer">--'</button>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#64748b]">
-              <div>Mán</div><div>�zri</div><div>Mið</div><div>Fim</div><div>Fös</div><div>Lau</div><div>Sun</div>
+              <div>Mán</div><div>-zri</div><div>Mið</div><div>Fim</div><div>Fös</div><div>Lau</div><div>Sun</div>
             </div>
             <div class="grid grid-cols-7 gap-1">
               ${cells.join('')}
@@ -836,7 +836,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                       ${Array.isArray(log.routes) && log.routes.length > 0 - `
                         <div class="text-[11px] text-[#475569] space-y-0.5">
                           ${log.routes.map(function (r) {
-                            return `<div>�-� ${escapeHtml(r.material)}: ${escapeHtml(r.from)} �-' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
+                            return `<div>--- ${escapeHtml(r.material)}: ${escapeHtml(r.from)} --' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
                           }).join('')}
                         </div>
                       ` : ''}
@@ -1006,7 +1006,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                   <div class="rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] p-4 flex items-center justify-between gap-2">
                     <div>
                       <div class="text-xs font-extrabold text-[#1e293b] tabular-nums">${escapeHtml(f.date)} · ${Number(f.dayHours) + Number(f.overtimeHours)} klst</div>
-                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} · ${escapeHtml(f.vehicle)} �-" ${escapeHtml(f.note || '')}</div>
+                      <div class="text-xs text-[#475569]">${escapeHtml(f.site)} · ${escapeHtml(f.vehicle)} --" ${escapeHtml(f.note || '')}</div>
                     </div>
                     <button type="button" data-delete-foreman-log="${escapeHtml(f.id)}" class="px-3 py-1.5 rounded-lg border border-red-700/20 bg-red-50 text-xs font-bold text-red-700 cursor-pointer">Eyða</button>
                   </div>
@@ -1066,7 +1066,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-4">
               <div>
                 <h2 class="text-base font-extrabold text-[#1e293b]">Samþykktir í bið</h2>
-                <p class="text-xs text-[#64748b]">�zegar færslu er samþykkt eða hafnað færist hún í Sögu.</p>
+                <p class="text-xs text-[#64748b]">-zegar færslu er samþykkt eða hafnað færist hún í Sögu.</p>
               </div>
               ${pendingLogs.length === 0 - `
                 <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar færslur í bið.</div>
@@ -1131,7 +1131,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           { id: 'approvals', label: 'Samþykktir' },
           { id: 'registrations', label: 'Skráningar' },
           { id: 'importFix', label: 'Innflutningur' },
-          { id: 'export', label: '�stflutningur' }
+          { id: 'export', label: '-stflutningur' }
         ];
 
         let sectionHtml = '';
@@ -1282,7 +1282,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                             <input type="text" name="personalTaxCredit" value="${escapeHtml(u.personalTaxCredit)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div>
-                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">�"nýttur afsláttur</label>
+                            <label class="block text-[11px] font-bold text-[#64748b] mb-1">-"nýttur afsláttur</label>
                             <input type="text" name="unusedTaxCredit" value="${escapeHtml(u.unusedTaxCredit)}" class="w-full rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-semibold" />
                           </div>
                           <div class="sm:col-span-2 flex justify-end">
@@ -1377,9 +1377,9 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h2 class="text-base font-extrabold text-[#1e293b]">Innflutningur &amp; leiðréttingar</h2>
                   <div class="flex items-center gap-2">
-                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-�</button>
+                    <button type="button" data-step-import-period="-1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">---</button>
                     <span class="text-xs font-extrabold tabular-nums">${escapeHtml(state.importPeriod)}</span>
-                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">�-'</button>
+                    <button type="button" data-step-import-period="1" class="px-2.5 py-1 rounded-lg border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold cursor-pointer">--'</button>
                   </div>
                 </div>
                 <form id="admin-import-form" class="space-y-3">
@@ -1459,7 +1459,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           sectionHtml = `
             <div class="rounded-2xl border border-[#1e293b]/12 bg-white p-5 sm:p-6 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-extrabold text-[#1e293b]">�stflutningur fyrir launakerfi (CSV)</h2>
+                <h2 class="text-base font-extrabold text-[#1e293b]">-stflutningur fyrir launakerfi (CSV)</h2>
                 <button type="button" id="btn-copy-export" class="px-3.5 py-2 rounded-xl bg-[#1e293b] text-white text-xs font-bold cursor-pointer">Afrita CSV</button>
               </div>
               <textarea id="admin-export-csv" rows="6" readonly class="w-full rounded-xl border border-[#1e293b]/20 bg-[#f5f4f0] p-3 text-xs font-mono text-[#1e293b]">${escapeHtml(csvLines.join('\n'))}</textarea>
@@ -1620,7 +1620,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                 id="btn-logout"
                 class="px-3.5 py-2 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] hover:bg-[#e7e5e0] text-xs font-bold text-[#1e293b] transition cursor-pointer"
               >
-                �stskrá
+                -stskrá
               </button>
             </header>
 
@@ -2378,10 +2378,10 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
           btn.addEventListener('click', function () {
             const step = Number(btn.getAttribute('data-step-import-period')) || 0;
             const periods = [
-              '2026-10-01 �-' 2026-10-31',
-              '2026-11-01 �-' 2026-11-30',
-              '2026-12-01 �-' 2026-12-31',
-              '2027-01-01 �-' 2027-01-31'
+              '2026-10-01 --' 2026-10-31',
+              '2026-11-01 --' 2026-11-30',
+              '2026-12-01 --' 2026-12-31',
+              '2027-01-01 --' 2027-01-31'
             ];
             const idx = periods.indexOf(state.importPeriod);
             const nextIdx = Math.max(0, Math.min(periods.length - 1, (idx === -1 - 2 : idx) + step));
