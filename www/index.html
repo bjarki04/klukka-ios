@@ -667,7 +667,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                 <h2 class="text-base font-extrabold text-[#1e293b]">${state.editingLogId ? 'Breyta vinnuskráningu' : 'Ný tímaskráning'}</h2>
                 <p class="text-xs text-[#64748b]">Smelltu á dagsetningu eða stundir til að opna dagatal eða tímaval.</p>
               </div>
-              ${state.editingLogId - `
+              ${state.editingLogId ? `
                 <button type="button" id="btn-cancel-edit" class="px-3 py-1.5 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] text-xs font-bold text-[#1e293b] cursor-pointer">Hætta við</button>
               ` : ''}
             </div>
@@ -747,7 +747,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
               </div>
             </div>
 
-            ${showTruckRoutes - `
+            ${showTruckRoutes ? `
               <div class="rounded-2xl border border-[#b45309]/25 bg-[#f5f4f0] p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -817,7 +817,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
               </button>
             </div>
 
-            ${state.logs.length === 0 - `
+            ${state.logs.length === 0 ? `
               <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar skráningar komnar enn.</div>
             ` : `
               <div class="space-y-3">
@@ -833,7 +833,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                       <div class="text-xs font-semibold text-[#475569]">
                         ${escapeHtml(log.site)} · ${escapeHtml(log.vehicle)}
                       </div>
-                      ${Array.isArray(log.routes) && log.routes.length > 0 - `
+                      ${Array.isArray(log.routes) && log.routes.length > 0 ? `
                         <div class="text-[11px] text-[#475569] space-y-0.5">
                           ${log.routes.map(function (r) {
                             return `<div>--- ${escapeHtml(r.material)}: ${escapeHtml(r.from)} --' ${escapeHtml(r.to)} (${escapeHtml(r.trips)} ferðir)</div>`;
@@ -941,7 +941,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                 <h2 class="text-base font-extrabold text-[#1e293b]">Saga afgreiddra færslna</h2>
                 <p class="text-xs text-[#64748b]">Hér er hægt að skoða, breyta og lagfæra samþykktar eða hafnaðar færslur og halda utan um vinnu verkstjóra.</p>
               </div>
-              ${historyLogs.length === 0 - `
+              ${historyLogs.length === 0 ? `
                 <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar afgreiddar færslur í sögu enn.</div>
               ` : `
                 <div class="space-y-3">
@@ -1050,7 +1050,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                       </div>
                       <div class="flex flex-wrap items-center gap-2 pt-1">
                         <input type="file" accept="image/*" data-checklist-photo="${escapeHtml(item.id)}" class="text-[11px] text-[#475569]" />
-                        ${item.photoUrl - `
+                        ${item.photoUrl ? `
                           <button type="button" data-remove-checklist-photo="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer">Fjarlægja mynd</button>
                         ` : ''}
                       </div>
@@ -1068,7 +1068,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                 <h2 class="text-base font-extrabold text-[#1e293b]">Samþykktir í bið</h2>
                 <p class="text-xs text-[#64748b]">-zegar færslu er samþykkt eða hafnað færist hún í Sögu.</p>
               </div>
-              ${pendingLogs.length === 0 - `
+              ${pendingLogs.length === 0 ? `
                 <div class="rounded-xl border border-[#1e293b]/10 bg-[#f5f4f0] p-4 text-xs text-[#64748b]">Engar færslur í bið.</div>
               ` : `
                 <div class="space-y-3">
@@ -1203,7 +1203,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                         </div>
                       </div>
 
-                      ${openPanel === 'info' - `
+                      ${openPanel === 'info' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="info" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nafn</label>
@@ -1227,7 +1227,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'contact' - `
+                      ${openPanel === 'contact' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="contact" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Símanúmer</label>
@@ -1251,7 +1251,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'unions' - `
+                      ${openPanel === 'unions' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="unions" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Stéttarfélag</label>
@@ -1275,7 +1275,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                         </form>
                       ` : ''}
 
-                      ${openPanel === 'tax' - `
+                      ${openPanel === 'tax' ? `
                         <form data-admin-edit-staff-panel="${escapeHtml(u.ssn)}" data-panel-type="tax" class="rounded-xl bg-white p-3.5 border border-[#1e293b]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label class="block text-[11px] font-bold text-[#64748b] mb-1">Nýting persónuafsláttar</label>
@@ -1332,7 +1332,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                     return `
                       <div class="flex items-center gap-2 rounded-xl border border-[#1e293b]/15 bg-[#f5f4f0] px-3 py-1.5 text-xs font-bold">
                         <span>${escapeHtml(s + loc)}</span>
-                        ${state.sites.length > 1 - `
+                        ${state.sites.length > 1 ? `
                           <button type="button" data-delete-site="${escapeHtml(s)}" class="text-red-700 hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
@@ -1360,7 +1360,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
                     return `
                       <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1e293b]/12 bg-[#f5f4f0] px-3.5 py-2 text-xs font-semibold">
                         <span><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.category)}</span>
-                        ${state.catalog.length > 1 - `
+                        ${state.catalog.length > 1 ? `
                           <button type="button" data-delete-catalog-item="${escapeHtml(c.id)}" class="text-red-700 font-bold hover:underline cursor-pointer">Eyða</button>
                         ` : ''}
                       </div>
@@ -1527,7 +1527,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
               <p class="text-xs text-[#64748b]">Sláðu inn kennitölu og lykilorð (prufulykilorð: 123).</p>
             </div>
 
-            ${state.loginError - `
+            ${state.loginError ? `
               <div class="rounded-xl border border-red-700/20 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700">
                 ${escapeHtml(state.loginError)}
               </div>
@@ -1624,14 +1624,14 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
               </button>
             </header>
 
-            ${state.statusNotice - `
+            ${state.statusNotice ? `
               <div class="rounded-2xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-emerald-800">
                 <span>${escapeHtml(state.statusNotice)}</span>
                 <button type="button" id="btn-clear-notice" class="text-emerald-900 underline cursor-pointer">Loka</button>
               </div>
             ` : ''}
 
-            ${user.role === 'employee' - `
+            ${user.role === 'employee' ? `
               <div>${renderReminderBanner()}</div>
               <nav aria-label="Valmynd starfsmanns" class="flex flex-wrap gap-2">
                 ${[
@@ -2384,7 +2384,7 @@ box.textContent += 'ERROR: ' + (ev.message || '') + ' @ ' + (ev.lineno || '-') +
               '2027-01-01 --' 2027-01-31'
             ];
             const idx = periods.indexOf(state.importPeriod);
-            const nextIdx = Math.max(0, Math.min(periods.length ? 1, (idx === -1 - 2 : idx) + step));
+            const nextIdx = Math.max(0, Math.min(periods.length ? 1, (idx === -1 ? 2 : idx) + step));
             state.importPeriod = periods[nextIdx];
             persist();
             render();
